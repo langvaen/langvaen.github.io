@@ -746,9 +746,9 @@ function partOf(slot, id) {
   return whole ? { rows: whole.rows.slice(...PART_ROWS[slot]), pal: whole.pal } : null;
 }
 // look: { head, torso, legs } (an old skin id string still works: the whole skin)
-// Originalkenz's personal fish angler. The right pectoral fin meets the rod grip (13,13).
-const KANZ_FISH_ANGLER = { rows: ["................", "................", ".......oo.......", "......offo......", ".....offffo.....", ".....offffo.....", "....oooooooo....", "...oaaaaaaaao...", "..oaaahhhhaaao..", ".oaahhhhhhwkaao.", "ooaahhhhhhwkaao.", "ofaahhhhhhhaaao.", "offaahhgggghaaff", "offfaahgggghafff", "offaabbbbbbbbao.", "ofaaabbbbbbbbo..", "ooaaaabbbbboo...", ".ooooooooooo....", ".....offffo.....", "....offffo......", "....offfo.......", "...offfo........", "...offffo.......", "....ooooo......."],
-  pal: {o:"#143746", a:"#2fa9be", h:"#71dfdb", b:"#d3f6e8", f:"#f4a449", g:"#24849c", w:"#ffffff", k:"#11212d"} };
+// Originalkenz's personal shark in a suit; pectoral fin holds the rod at (13,13).
+const KANZ_FISH_ANGLER = { rows: [".......oo.......", "......oggo......", ".....oggggo.....", "....oggggggo....", "...oggggggggo...", "..oggggggggggo..", ".ogggggggwkggo..", "oggggggggwkggo..", "ogggggggggggggoo", ".oggbbbbbbbbmmo.", "..obwbwbwbwbbo..", "...obbbbbbbbo...", "....okwwwwko....", "...okkwrrwkogg..", "..okkkwrrwkkggg.", ".okkkkwrrwkkko..", "okkkkkwwwwkkko..", ".okkkkwwwwkkko..", "..okkkyyykkko...", "...okkkokkko....", "...okko.okko....", "...okko.okko....", "..ooooo.ooooo...", "................"],
+  pal: {o:"#142632", g:"#7999a9", b:"#d6e7ea", m:"#66313b", w:"#ffffff", k:"#253344", r:"#e45353", y:"#d6ad61"} };
 function drawAnglerSprite(ctx, login, skin, x, y, flip = false, scale = 1) {
   if (String(login).toLowerCase() === "originalkenz" || skin === "kanzfish") {
     drawRows(ctx, KANZ_FISH_ANGLER.rows, KANZ_FISH_ANGLER.pal, x, y, flip, scale);
