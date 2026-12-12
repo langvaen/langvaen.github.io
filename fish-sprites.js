@@ -343,7 +343,12 @@ function duelTimes(e) {
   const bait = (e.bait || []).some(Boolean), red = (e.fish || []).flat().some((f) => BIG.has(tierOf(f)));
   return { cast: e.sides ? 6000 : 0, spin: 15000 + (bait ? DUEL_BAIT_SPIN : 0), hold: 6000 + (red ? 3000 : 0) };
 }
-function playTimes(e, waiting) { return e.type === "fishduel" ? duelTimes(e) : catchTimes(e.fish, waiting); }
+const GIFT_WHEEL_MS = 11100;
+function giftRewardHold(e) { const tier=tierOf(e.gift_reward);return tier==='gold'?12000:tier==='red'?7000:4300; }
+function playTimes(e, waiting) {
+  if(e.gift && e.gift_reward)return {cast:900,spin:3500,hold:GIFT_WHEEL_MS+giftRewardHold(e)+300};
+  return e.type === "fishduel" ? duelTimes(e) : catchTimes(e.fish, waiting);
+}
 function catchTimes(fish, waiting) {
   const tier = tierOf(fish);
   if (tier === "gold") return { cast: 900, spin: 3500, hold: 12000 };
