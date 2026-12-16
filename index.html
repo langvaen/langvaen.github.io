@@ -28,14 +28,14 @@
   h2 { font-family: "Press Start 2P", monospace; font-size: 13px; color: var(--dim); letter-spacing: 1px; margin: 26px 0 14px; font-weight: 400; }
   .card { background: var(--card); border: 2px solid var(--line); padding: 14px; }
   .legends { display: flex; flex-wrap: wrap; gap: 6px; }
-  .legend { width: 74px; height: 65px; text-align: center; padding: 6px; flex: none; }
+  .legend { width: 112px; height: 80px; text-align: center; padding: 6px; flex: none; }
   .legend.caught { border-color: var(--gold); box-shadow: 0 0 6px rgba(240, 192, 48, 0.15); }
-  .legend .art { height: 32px; display: flex; align-items: center; justify-content: center; }
-  .legend .art canvas { max-width: 58px; max-height: 28px; object-fit: contain; }
+  .legend .art { height: 36px; display: flex; align-items: center; justify-content: center; }
+  .legend .art canvas { max-width: 94px; max-height: 32px; object-fit: contain; }
   .legend .n { font-family: "Press Start 2P", monospace; font-size: 11px; margin-top: 12px; line-height: 1.5; }
   .legend .by { margin-top: 8px; font-size: 14px; color: var(--dim); }
   .legend .by b { color: var(--gold); }
-  .legend .owner { margin-top: 3px; font-size: 10px; font-weight: 800; line-height: 14px; color: var(--gold); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .legend .owner { margin-top: 3px; font-size: 11px; font-weight: 800; line-height: 14px; color: var(--gold); overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
   .boards { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
   .board h3 { margin: 0 0 10px; font-family: "Press Start 2P", monospace; font-size: 10px; color: var(--acc); font-weight: 400; }
   .board ol { margin: 0; padding: 0; list-style: none; }
@@ -219,7 +219,7 @@
       c.className = "card legend" + (own ? " caught" : "");
       const art = document.createElement("div");
       art.className = "art";
-      art.appendChild(own ? big(f, 27) : silhouette("gold", 1));
+      art.appendChild(own ? big(f, 32) : silhouette("gold", 2));
       c.appendChild(art);
       if (own) {
         const owner = document.createElement('div');
