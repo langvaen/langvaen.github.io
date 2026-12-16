@@ -426,6 +426,7 @@
     grid.className = "grid";
     for (const f of D.fish) {
       const n = p.catch[f.id];
+      if (f.tier === "unique" && !n) continue;
       grid.appendChild(n ? kindCard(f, f.name, f.price + " coins", n) : kindCard(f, "", "not caught yet"));
     }
     mine.appendChild(grid);
