@@ -28,13 +28,14 @@
   h2 { font-family: "Press Start 2P", monospace; font-size: 13px; color: var(--dim); letter-spacing: 1px; margin: 26px 0 14px; font-weight: 400; }
   .card { background: var(--card); border: 2px solid var(--line); padding: 14px; }
   .legends { display: flex; flex-wrap: wrap; gap: 6px; }
-  .legend { width: 74px; height: 48px; text-align: center; padding: 6px; flex: none; }
+  .legend { width: 74px; height: 65px; text-align: center; padding: 6px; flex: none; }
   .legend.caught { border-color: var(--gold); box-shadow: 0 0 6px rgba(240, 192, 48, 0.15); }
   .legend .art { height: 32px; display: flex; align-items: center; justify-content: center; }
   .legend .art canvas { max-width: 58px; max-height: 28px; object-fit: contain; }
   .legend .n { font-family: "Press Start 2P", monospace; font-size: 11px; margin-top: 12px; line-height: 1.5; }
   .legend .by { margin-top: 8px; font-size: 14px; color: var(--dim); }
   .legend .by b { color: var(--gold); }
+  .legend .owner { margin-top: 3px; font-size: 10px; font-weight: 800; line-height: 14px; color: var(--gold); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .boards { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
   .board h3 { margin: 0 0 10px; font-family: "Press Start 2P", monospace; font-size: 10px; color: var(--acc); font-weight: 400; }
   .board ol { margin: 0; padding: 0; list-style: none; }
@@ -220,6 +221,13 @@
       art.className = "art";
       art.appendChild(own ? big(f, 27) : silhouette("gold", 1));
       c.appendChild(art);
+      if (own) {
+        const owner = document.createElement('div');
+        owner.className = 'owner';
+        owner.textContent = own.by;
+        owner.title = own.by;
+        c.appendChild(owner);
+      }
       c.title = own ? `${f.name} · caught by ${own.by} · ${when(own.at)}` : '??? · still in the pond…';
       c.setAttribute('aria-label', c.title);
       leg.appendChild(c);
