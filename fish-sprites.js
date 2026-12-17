@@ -336,6 +336,9 @@ const tierOf = (f) => {
   return Object.hasOwn(RARITY, rarity) ? rarity : "white";
 };
 const BIG = new Set(["red", "gold"]);  // these get the big alert in the middle of the stream
+const isShimmer = (fish) => fish?.variant === "shimmer";
+const bigCatchAlert = (fish) => BIG.has(tierOf(fish)) || (isShimmer(fish) && tierOf(fish) === "pink");
+const catchName = (fish) => (isShimmer(fish) ? "✦ Shimmer · " : "") + fish.name;
 // how long one catch plays, ms: the cast, the strip, then the result stays. With 2+ more catches waiting a plain
 // one goes fast, so the screen keeps up with the chat; red and gold always get their full show.
 // fishing.html (the pier), fishing-art.html (the alerts) and duel.html (full-screen duels) all use this, so they stay in step.
@@ -356,6 +359,7 @@ function catchTimes(fish, waiting) {
   const tier = tierOf(fish);
   if (tier === "gold") return { cast: 900, spin: 3500, hold: 12000 };
   if (tier === "red") return { cast: 900, spin: 3500, hold: 7000 };
+  if (isShimmer(fish)) return { cast: 900, spin: 3500, hold: tier === "pink" ? 7000 : 4300 };
   return waiting >= 2 ? { cast: 400, spin: 1800, hold: 800 } : { cast: 900, spin: 3500, hold: 1800 };
 }
 const priceColor = (f) => RARITY[tierOf(f)];
@@ -792,4 +796,36 @@ function partCanvas(slot, id, scale) {
 }
 
 const fishRows = (f) => WINTER_FISH_SPRITES[f.id]?.rows || (f.tier === "unique" ? [...CROWN, ...(SHAPES[f.shape] || SHAPES.fish)] : SHAPES[f.shape] || SHAPES.fish);
-const fishCanvas = (f, scale) => spriteCanvas(fishRows(f), { ...fishPal(f), y: "#f0c030" }, scale);
+const shimmerSprites = new Set();
+let shimmerFrame = null;
+function animateShimmerSprites(now) {
+  for (const item of shimmerSprites) {
+    if (item.canvas.isConnected) item.connected = true;
+    else if (item.connected || now-item.created>1000) { shimmerSprites.delete(item); continue; }
+    const {canvas,base,mask,scale} = item, g=canvas.getContext('2d'), m=mask.getContext('2d');
+    const w=canvas.width,h=canvas.height,center=-.35*w+(now/3400%1)*1.7*w;
+    g.clearRect(0,0,w,h);g.drawImage(base,0,0);
+    m.clearRect(0,0,w,h);m.globalCompositeOperation='source-over';m.drawImage(base,0,0);m.globalCompositeOperation='source-in';
+    const grad=m.createLinearGradient(center-.22*w,0,center+.22*w,.25*h);
+    grad.addColorStop(0,'rgba(120,225,230,0)');grad.addColorStop(.24,'rgba(131,248,232,.25)');grad.addColorStop(.46,'rgba(244,239,255,.92)');grad.addColorStop(.55,'rgba(255,255,255,.98)');grad.addColorStop(.72,'rgba(188,163,255,.28)');grad.addColorStop(1,'rgba(160,190,255,0)');
+    m.fillStyle=grad;m.fillRect(0,0,w,h);g.drawImage(mask,0,0);
+    const pixel=Math.max(1,Math.round(scale*.35));
+    for(let j=0;j<3;j++){
+      const x=Math.round(w*(.15+j*.34)),y=j%2?h-2*pixel:pixel;
+      g.globalAlpha=.25+.75*Math.max(0,Math.sin(now/620+j*2));g.fillStyle=j%2?'#e1caff':'#baffee';g.fillRect(x-2*pixel,y,5*pixel,pixel);g.fillRect(x,y-2*pixel,pixel,5*pixel);
+    }
+    g.globalAlpha=1;
+  }
+  shimmerFrame=shimmerSprites.size?requestAnimationFrame(animateShimmerSprites):null;
+}
+const fishCanvas = (f, scale) => {
+  const original=spriteCanvas(fishRows(f), { ...fishPal(f), y: "#f0c030" }, scale);
+  if(!isShimmer(f))return original;
+  const canvas=document.createElement('canvas'),base=document.createElement('canvas'),mask=document.createElement('canvas'),pad=2*scale;
+  canvas.width=base.width=mask.width=original.width+pad*2;canvas.height=base.height=mask.height=original.height+pad*2;
+  base.getContext('2d').drawImage(original,pad,pad);canvas.getContext('2d').drawImage(base,0,0);
+  canvas.classList.add('shimmer-sprite');canvas.style.filter='drop-shadow(-3px 0 4px #29dfcaaa) drop-shadow(3px -2px 4px #b067ee99) drop-shadow(0 3px 3.5px #f6b44d80)';
+  shimmerSprites.add({canvas,base,mask,scale,created:performance.now(),connected:false});
+  if(shimmerFrame===null)shimmerFrame=requestAnimationFrame(animateShimmerSprites);
+  return canvas;
+};
