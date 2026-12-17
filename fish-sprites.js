@@ -350,7 +350,7 @@ function duelTimes(e) {
   return { cast: e.sides ? 6000 : 0, spin: 15000 + (bait ? DUEL_BAIT_SPIN : 0), hold: 6000 + (red ? 3000 : 0) };
 }
 const GIFT_WHEEL_MS = 11100;
-function giftRewardHold(e) { const tier=tierOf(e.gift_reward);return tier==='gold'?12000:tier==='red'?7000:4300; }
+function giftRewardHold(e) { const tier=tierOf(e.gift_reward);return tier==='gold'?12000:bigCatchAlert(e.gift_reward)?7000:4300; }
 function playTimes(e, waiting) {
   if(e.gift && e.gift_reward)return {cast:900,spin:3500,hold:GIFT_WHEEL_MS+giftRewardHold(e)+300};
   return e.type === "fishduel" ? duelTimes(e) : catchTimes(e.fish, waiting);
