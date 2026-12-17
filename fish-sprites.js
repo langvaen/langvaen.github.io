@@ -327,11 +327,14 @@ WINTER_FISH_SPRITES.lang_vains_kettle = {"rows":[".......kkkkkkk......","......k
 WINTER_FISH_SPRITES.christmas_present = {rows:["...aa.aa...","..abbaaba..","...aaaaa...",".ccccacccc.",".ccccacccc.",".aaaaaaaaa.",".ddddadddd.",".ddddadddd.",".ddddadddd.",".ddddadddd."],pal:{a:"#ffe1a0",b:"#f5f0d7",c:"#cf536d",d:"#a94668"}};
 const fishPal = (f) => ({ ...BASE, a: f.colors[0], b: f.colors[1], c: f.colors[2], ...(WINTER_FISH_SPRITES[f.id]?.pal || {}) });
 const width = (rows) => Math.max(...rows.map((r) => r.length));
-// gold = one of a kind; the rest by price: red 500+, pink 100+, purple 30+, blue 10+, light blue 3+, white
-// bonus items (casino.py "bonus:<color>": a perk instead of coins) carry their color in the tier
-const tierOf = (f) => (f.tier === "unique" ? "gold" : (f.tier || "").startsWith("bonus:") ? f.tier.slice(6)
-  : f.price >= 500 ? "red" : f.price >= 100 ? "pink" : f.price >= 30 ? "purple"
-  : f.price >= 10 ? "blue" : f.price >= 3 ? "lightblue" : "white");
+// Rarity is independent of payout. The ID map also supports historical events without a rarity field.
+const CANONICAL_FISH_RARITY = {"boot":"white","can":"white","hook":"white","bottle":"white","seaweed":"white","driftwood":"white","minnow":"white","tadpole":"white","shell":"white","roach":"lightblue","gudgeon":"lightblue","perch":"lightblue","bleak":"lightblue","rudd":"lightblue","ruffe":"lightblue","frog":"lightblue","crucian":"lightblue","smelt":"lightblue","herring":"lightblue","sardine":"lightblue","carp":"blue","bream":"blue","tench":"blue","crab":"blue","trout":"blue","pike":"blue","zander":"blue","eel":"purple","catfish":"purple","starfish":"purple","salmon":"purple","puffer":"purple","squid":"purple","stingray":"purple","message":"pink","sturgeon":"pink","lionfish":"pink","koi":"pink","swordfish":"pink","rainbowkoi":"pink","chest":"pink","goldfish":"red","goldkey":"red","crystal":"red","moonray":"red","xpscroll":"purple","clover":"purple","rodkit":"red","barnaby":"gold","pearl":"gold","pierking":"gold","sock":"gold","stare":"gold","duck":"gold","pad":"gold","frost_minnow":"white","scarf_sprat":"white","snowball_fry":"white","candy_cane_perch":"lightblue","gingerbread_guppy":"lightblue","holly_roach":"lightblue","tinsel_trout":"blue","lantern_bream":"blue","pinecone_carp":"blue","aurora_eel":"purple","snowglobe_puffer":"purple","sugarplum_betta":"purple","nutcracker_pike":"pink","poinsettia_lionfish":"pink","carol_koi":"pink","blizzard_sturgeon":"red","krampus_anglerfish":"red","midnight_marlin":"red","santa_fin":"gold","yule_leviathan":"gold","polaris_crownfish":"gold","ghost_of_fishmas":"gold","new_year_dragon":"gold","lang_vains_kettle":"gold","christmas_present":"purple"};
+const tierOf = (f) => {
+  if (f.tier === "unique") return "gold";
+  if ((f.tier || "").startsWith("bonus:")) return f.tier.slice(6);
+  const rarity = f.rarity || (window.FISH || []).find(x => x.id === f.id)?.rarity || CANONICAL_FISH_RARITY[f.id];
+  return Object.hasOwn(RARITY, rarity) ? rarity : "white";
+};
 const BIG = new Set(["red", "gold"]);  // these get the big alert in the middle of the stream
 // how long one catch plays, ms: the cast, the strip, then the result stays. With 2+ more catches waiting a plain
 // one goes fast, so the screen keeps up with the chat; red and gold always get their full show.
