@@ -36,6 +36,15 @@
   .legend .by { margin-top: 8px; font-size: 14px; color: var(--dim); }
   .legend .by b { color: var(--gold); }
   .legend .owner { margin-top: 3px; font-size: 11px; font-weight: 800; line-height: 14px; color: var(--gold); overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+  .secrets-title { color: #55d6a0; }
+  .secret-card { width: 112px; min-height: 104px; padding: 6px; text-align: center; border-color: #3d695b; border-bottom: 3px solid #55d6a0; }
+  .secret-card .art { height: 40px; display: flex; align-items: center; justify-content: center; }
+  .secret-card .art canvas { image-rendering: pixelated; }
+  .secret-name { font-size: 11px; font-weight: 800; line-height: 14px; min-height: 28px; display: flex; align-items: center; justify-content: center; overflow-wrap: anywhere; }
+  .secret-owner { color: var(--dim); font-size: 10px; line-height: 13px; overflow-wrap: anywhere; }
+  .secret-card.discovered { border-color: #55d6a0; }
+  .secret-card.discovered .secret-owner { color: #55d6a0; font-weight: 800; }
+  .secrets-note { color: var(--dim); font-size: 12px; margin: -4px 0 12px; }
   .boards { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
   .board h3 { margin: 0 0 10px; font-family: "Press Start 2P", monospace; font-size: 10px; color: var(--acc); font-weight: 400; }
   .board ol { margin: 0; padding: 0; list-style: none; }
@@ -114,6 +123,9 @@
   <section id="fame" class="on">
     <h2>LEGENDS · ONE OF A KIND</h2>
     <div class="legends" id="legends"></div>
+    <h2 class="secrets-title">STREAM SECRETS</h2>
+    <p class="secrets-note">Secret collection · preview</p>
+    <div class="legends" id="stream-secrets" aria-label="Stream Secrets gallery"></div>
     <h2>RARE CATCHES</h2>
     <div class="rare" id="rare"></div>
     <h2>FIRST EVER CAUGHT BY</h2>
@@ -175,6 +187,7 @@
   Duels: rod + level + streak = Duel Power, the duel screen shows the real odds first. Updates every few minutes during the stream.</footer>
 <script src="fish-sprites.js"></script>
 <script src="duel-leaderboards.js?v=2"></script>
+<script src="stream-secrets.js?v=1"></script>
 <script>
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
   const when = (t) => (t ? new Date(t * 1000).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" }) : "long ago");
@@ -232,6 +245,8 @@
       c.setAttribute('aria-label', c.title);
       leg.appendChild(c);
     }
+
+    renderStreamSecrets(D);
 
     // rare catches, newest first, by day
     const rare = document.getElementById("rare");
