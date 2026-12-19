@@ -359,15 +359,16 @@ function duelTimes(e) {
   return { cast: e.sides ? 6000 : 0, spin: 15000 + (bait ? DUEL_BAIT_SPIN : 0), hold: 6000 + (red ? 3000 : 0) };
 }
 const GIFT_WHEEL_MS = 11100;
-function giftRewardHold(e) { const tier=tierOf(e.gift_reward);return tier==='gold'?12000:bigCatchAlert(e.gift_reward)?7000:4300; }
+const CATCH_ALERT_HOLD = { gold: 15000, red: 10000, pink: 7000 };
+function giftRewardHold(e) { const tier=tierOf(e.gift_reward);return tier==='gold'?CATCH_ALERT_HOLD.gold:tier==='red'?CATCH_ALERT_HOLD.red:bigCatchAlert(e.gift_reward)?CATCH_ALERT_HOLD.pink:4300; }
 function playTimes(e, waiting) {
   if(e.gift && e.gift_reward)return {cast:900,spin:3500,hold:GIFT_WHEEL_MS+giftRewardHold(e)+300};
   return e.type === "fishduel" ? duelTimes(e) : catchTimes(e.fish, waiting);
 }
 function catchTimes(fish, waiting) {
   const tier = tierOf(fish);
-  if (tier === "gold") return { cast: 900, spin: 3500, hold: 12000 };
-  if (tier === "red") return { cast: 900, spin: 3500, hold: 7000 };
+  if (tier === "gold") return { cast: 900, spin: 3500, hold: CATCH_ALERT_HOLD.gold };
+  if (tier === "red") return { cast: 900, spin: 3500, hold: CATCH_ALERT_HOLD.red };
   if (isShimmer(fish)) return { cast: 900, spin: 3500, hold: tier === "pink" ? 7000 : 4300 };
   return waiting >= 2 ? { cast: 400, spin: 1800, hold: 800 } : { cast: 900, spin: 3500, hold: 1800 };
 }
