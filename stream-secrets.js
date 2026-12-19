@@ -5,7 +5,7 @@ window.renderStreamSecrets = function(data) {
   if (!gallery) return;
   gallery.replaceChildren();
   const entries = Array.isArray(data?.revealed_secrets) ? data.revealed_secrets : [];
-  const count = Math.max(5, entries.length);
+  const count = Math.max(Number.isInteger(data?.secret_count) ? data.secret_count : 8, entries.length);
   for (let i=0; i<count; i++) {
     const revealed = entries[i];
     const card = document.createElement('div');
