@@ -333,7 +333,7 @@ WINTER_FISH_SPRITES.one_more_cast = {"pal": {"a": "#809250", "b": "#bac088", "k"
 WINTER_FISH_SPRITES.no_clue_map = {"pal": {"a": "#e4d6ab", "b": "#bfaa77", "g": "#82985b", "r": "#c45142", "w": "#f1e7ca"}, "rows": ["........rrrr.......", "......wrrrrrr......", "aaaaabwrrwwrraaaaaa", "aaaaabwrrwwrraaaaaa", "aaaaabwrrrrrraaaaaa", "agggabwwrrrrbaaaaaa", "agggabwwwrrwbagggga", "aggggbwwwrrwbagggga", "aaaggbwwwwwwbagggga", "aaaaabwwwwwwbaaaaaa", "aaaaabwwwwwwbaaaaaa", "aaaaabwwwwwwbaaaaaa", "aaaaaa......baaaaaa", "..................."]};
 WINTER_FISH_SPRITES.trust_me_art = {"pal": {"a": "#e7d8b5", "b": "#a47543", "c": "#654c32", "f": "#487fae", "k": "#35313e", "r": "#bd5145"}, "rows": ["........bb...kk....", "........bb...kk....", "........bb..kkkkk..", "..aaaaaaaaaakkkkk..", "..arraaaaaakkkkkkk.", "..aaaaaaaaaaaaaa...", "..aaaaffffaaafaa...", "..aaffaaaaffafaa...", "..aafafaaaafffaa...", "..aaffaaaaffafaa...", "..aaaaffffaaafaa...", "..aaaaaaaaaaaaaa...", "..aaaaaaaaaaaaaa...", ".bbbbbbbbbbbbbbbb..", ".bbbbbbbbbbbbbbbb..", "...bb..cccc..bb....", "...bb........bb....", "...bb........bb...."]};
 WINTER_FISH_SPRITES.teecults_tea = {"pal": {"a": "#e9bd37", "b": "#c68c2f", "c": "#efe2bf", "t": "#9d5c2c", "r": "#bd4d43"}, "rows": [".....c...c.......", ".....c..c........", "....c...c........", ".................", ".................", "..aaaaaaaaaa.....", ".aattttttttaa....", ".aattttttttaaaaa.", ".aaaaaaaaaaaa..aa", ".aaaaaaaaaaaa..aa", ".aaaarrarraaa..aa", ".aaaarrarraaa..aa", ".aaaaarrraaaaaaa.", ".aaaaaaraaaaa....", "..aaaaaaaaaa.....", "..aaaaaaaaaa.....", "...bbbbbbbb......"]};
-const fishPal = (f) => ({ ...BASE, a: f.colors[0], b: f.colors[1], c: f.colors[2], ...(WINTER_FISH_SPRITES[f.id]?.pal || {}) });
+const fishPal = (f) => ({ ...BASE, a: f.colors[0], b: f.colors[1], c: f.colors[2], ...(WINTER_FISH_SPRITES[f.id]?.pal || {}), ...(f.collection === "stream_secret" ? f.pal : {}) });
 const width = (rows) => Math.max(...rows.map((r) => r.length));
 // Rarity is independent of payout. The ID map also supports historical events without a rarity field.
 const CANONICAL_FISH_RARITY = {"boot":"white","can":"white","hook":"white","bottle":"white","seaweed":"white","driftwood":"white","minnow":"white","tadpole":"white","shell":"white","roach":"lightblue","gudgeon":"lightblue","perch":"lightblue","bleak":"lightblue","rudd":"lightblue","ruffe":"lightblue","frog":"lightblue","crucian":"lightblue","smelt":"lightblue","herring":"lightblue","sardine":"lightblue","carp":"blue","bream":"blue","tench":"blue","crab":"blue","trout":"blue","pike":"blue","zander":"blue","eel":"purple","catfish":"purple","starfish":"purple","salmon":"purple","puffer":"purple","squid":"purple","stingray":"purple","message":"pink","sturgeon":"pink","lionfish":"pink","koi":"pink","swordfish":"pink","rainbowkoi":"pink","chest":"pink","goldfish":"red","goldkey":"red","crystal":"red","moonray":"red","xpscroll":"purple","clover":"purple","rodkit":"red","barnaby":"gold","pearl":"gold","pierking":"gold","sock":"gold","stare":"gold","duck":"gold","pad":"gold","frost_minnow":"white","scarf_sprat":"white","snowball_fry":"white","candy_cane_perch":"lightblue","gingerbread_guppy":"lightblue","holly_roach":"lightblue","tinsel_trout":"blue","lantern_bream":"blue","pinecone_carp":"blue","aurora_eel":"purple","snowglobe_puffer":"purple","sugarplum_betta":"purple","nutcracker_pike":"pink","poinsettia_lionfish":"pink","carol_koi":"pink","blizzard_sturgeon":"red","krampus_anglerfish":"red","midnight_marlin":"red","santa_fin":"gold","yule_leviathan":"gold","polaris_crownfish":"gold","ghost_of_fishmas":"gold","new_year_dragon":"gold","lang_vains_kettle":"gold","christmas_present":"purple"};
@@ -362,6 +362,7 @@ const GIFT_WHEEL_MS = 11100;
 const CATCH_ALERT_HOLD = { gold: 15000, red: 10000, pink: 7000 };
 function giftRewardHold(e) { const tier=tierOf(e.gift_reward);return tier==='gold'?CATCH_ALERT_HOLD.gold:tier==='red'?CATCH_ALERT_HOLD.red:bigCatchAlert(e.gift_reward)?CATCH_ALERT_HOLD.pink:4300; }
 function playTimes(e, waiting) {
+  if(e.secret)return {cast:900,spin:3500,hold:13000};
   if(e.gift && e.gift_reward)return {cast:900,spin:3500,hold:GIFT_WHEEL_MS+giftRewardHold(e)+300};
   return e.type === "fishduel" ? duelTimes(e) : catchTimes(e.fish, waiting);
 }
@@ -372,7 +373,7 @@ function catchTimes(fish, waiting) {
   if (isShimmer(fish)) return { cast: 900, spin: 3500, hold: tier === "pink" ? 7000 : 4300 };
   return waiting >= 2 ? { cast: 400, spin: 1800, hold: 800 } : { cast: 900, spin: 3500, hold: 1800 };
 }
-const priceColor = (f) => RARITY[tierOf(f)];
+const priceColor = (f) => f.collection === "stream_secret" ? "#55d6a0" : RARITY[tierOf(f)];
 // "2–5", "300", and for gold "500–?" (nobody knows how much the dearest one is worth)
 function tierRange(tier) {
   const p = (window.FISH || []).filter((f) => tierOf(f) === tier).map((f) => f.price);
@@ -805,7 +806,7 @@ function partCanvas(slot, id, scale) {
   return anglerCanvas("shop", { head: "angler", torso: "angler", legs: "angler", [slot]: id }, scale);
 }
 
-const fishRows = (f) => WINTER_FISH_SPRITES[f.id]?.rows || (f.tier === "unique" ? [...CROWN, ...(SHAPES[f.shape] || SHAPES.fish)] : SHAPES[f.shape] || SHAPES.fish);
+const fishRows = (f) => (f.collection === "stream_secret" && f.rows) || WINTER_FISH_SPRITES[f.id]?.rows || (f.tier === "unique" ? [...CROWN, ...(SHAPES[f.shape] || SHAPES.fish)] : SHAPES[f.shape] || SHAPES.fish);
 const shimmerSprites = new Set();
 let shimmerFrame = null;
 function animateShimmerSprites(now) {
