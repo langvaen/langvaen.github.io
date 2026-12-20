@@ -377,11 +377,43 @@ async function fetchFishingFeed(url, cursor) {
     const response = await fetch(url + "&since=" + (cursor ?? "init"),
       { cache: "no-store", signal: controller.signal });
     if (!response.ok) throw new Error("Fishing feed unavailable");
-    return await response.json();
+    const data = await response.json();
+    // Translate the server's wall clock once. Monotonic time survives a local clock adjustment.
+    const now = performance.now();
+    for (const e of data.events) if (e.timeline) {
+      e._start = now + (e.timeline.start - data.now) * 1000;
+    }
+    return data;
   } finally { clearTimeout(timer); }
 }
 
+function reportRoll(e) {
+  if(!e.reaction||!e.timeline||rollDone(e))return;
+  fetch("http://127.0.0.1:8778/fish/do?do=roll_visible&arg="+encodeURIComponent(e.id),
+    {cache:"no-store"}).catch(()=>{});
+}
+const rollAge = e => e._start == null ? 0 : performance.now()-e._start;
+const rollWait = (e, offset, fallback=offset) => {
+  const ms = e._start == null ? fallback : offset-rollAge(e);
+  return ms > 0 ? new Promise(resolve => setTimeout(resolve,ms)) : Promise.resolve();
+};
+const rollDone = e => e.timeline && rollAge(e) >= e.timeline.cast+e.timeline.spin+e.timeline.hold+300;
+const alertLeft = (e, duration) => e.timeline ? Math.max(0, Math.min(duration,
+  e.timeline.cast+e.timeline.spin+e.timeline.hold+100-rollAge(e))) : duration;
+const outputs = new WeakMap();
+function gameOutput(ac) {
+  if (!ac.createDynamicsCompressor) return ac.destination;
+  if (!outputs.has(ac)) {
+    const limiter=ac.createDynamicsCompressor();
+    limiter.threshold.value=-16; limiter.knee.value=6; limiter.ratio.value=8;
+    limiter.attack.value=.004; limiter.release.value=.18;
+    limiter.connect(ac.destination); outputs.set(ac,limiter);
+  }
+  return outputs.get(ac);
+}
+
 function playTimes(e, waiting) {
+  if(e.timeline)return e.timeline;
   if(e.secret)return {cast:900,spin:3500,hold:secretAlertHold(e.secret)};
   if(e.gift && e.gift_reward)return {cast:900,spin:3500,hold:GIFT_WHEEL_MS+giftRewardHold(e)+300};
   return e.type === "fishduel" ? duelTimes(e) : catchTimes(e.fish, waiting);
