@@ -91,13 +91,23 @@
   .find { display: flex; gap: 8px; margin-bottom: 16px; }
   .find input { flex: 1; min-width: 0; padding: 12px; font: inherit; font-size: 16px; background: var(--card); color: var(--text); border: 2px solid var(--line); }
   .find button { font-family: "Press Start 2P", monospace; font-size: 10px; padding: 0 14px; background: var(--acc); color: var(--bg); border: 0; cursor: pointer; }
-  .me { display: flex; gap: 18px; align-items: center; flex-wrap: wrap; }
-  .me .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 8px; flex: 1; min-width: 240px; }
-  .me .stat { background: var(--bg); padding: 10px; }
-  .me .stat b { display: block; font-family: "Press Start 2P", monospace; font-size: 14px; color: var(--acc); margin-top: 6px; }
-  .me .stat span { color: var(--dim); font-size: 13px; }
-  .me .stats-note { grid-column: 1 / -1; margin: 0; color: var(--dim); font-size: 13px; }
-  .me h3 { width: 100%; margin: 0; font-family: "Press Start 2P", monospace; font-size: 14px; }
+  .me { display:grid; grid-template-columns:72px minmax(0,1fr); gap:16px; align-items:start; }
+  .me > canvas { width:72px; height:auto; max-width:100%; margin-top:28px; }
+  .me .stats { display:grid; grid-template-columns:repeat(auto-fit,minmax(136px,1fr)); gap:8px; min-width:0; }
+  .me .stat { background:var(--bg); padding:9px 10px; min-width:0; }
+  .me .stat b { display:block; font-family:"Press Start 2P",monospace; font-size:11px; line-height:1.6; color:var(--acc); margin-top:5px; overflow-wrap:anywhere; }
+  .me .stat span { display:block; color:var(--dim); font-size:11px; line-height:1.45; }
+  .me .stats-note { grid-column:1 / -1; margin:3px 0 0; color:var(--dim); font-size:11px; line-height:1.6; overflow-wrap:anywhere; }
+  .me h3 { grid-column:1 / -1; min-width:0; margin:0 0 4px; font-family:"Press Start 2P",monospace; font-size:12px; line-height:1.7; overflow-wrap:anywhere; }
+  @media(max-width:560px) {
+    .me { grid-template-columns:48px minmax(0,1fr); gap:10px; padding:12px; }
+    .me > canvas { width:48px; margin-top:26px; }
+    .me .stats { grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px; }
+    .me .stat { padding:8px; }
+    .me .stat b { font-size:10px; }
+    .me .stat span, .me .stats-note { font-size:10px; }
+    .me h3 { font-size:10px; }
+  }
   .empty { color: var(--dim); font-size: 14px; padding: 8px 0; }
   .rulebox { font-size: 15px; line-height: 1.6; }
   .rulebox p, .rulebox ul { margin: 0 0 6px; }
@@ -472,7 +482,8 @@
       <div class="stat"><span>secrets solved</span><b>${secrets.length}</b></div>
       <div class="stat"><span>🍀 streak · luck</span><b>${p.streak || 0} · +${Math.min(p.streak || 0, 10) * 5}%</b></div>
       <div class="stat"><span>⭐ level</span><b>${p.level || 1}</b></div>
-      <div class="stat"><span>🎣 rod · ⚔️ power</span><b>${esc((p.rod || "stick").replace(/^./, (c) => c.toUpperCase()))} · ${p.power || 0}</b></div>
+      <div class="stat"><span>🎣 rod</span><b>${esc((p.rod || "stick").replace(/^./, (c) => c.toUpperCase()))}</b></div>
+      <div class="stat"><span>⚔️ duel power</span><b>${p.power || 0}</b></div>
       <div class="stat"><span>best streak</span><b>${p.best_streak || 0}</b></div>
       <div class="stat"><span>fishing score</span><b>${amount(p.fishing_score ?? p.total)}</b></div>
       <div class="stat"><span>wallet · !coins</span><b>${amount(p.coins)}</b></div>
