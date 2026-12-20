@@ -413,7 +413,13 @@ function gameOutput(ac) {
 }
 
 function playTimes(e, waiting) {
-  if(e.timeline)return e.timeline;
+  if(e.timeline){
+    const t=e.timeline;
+    // Keep the shared end time. Only borrow 300 ms from the fast, ordinary reel.
+    if(t.cast===400 && t.spin===1800 && t.hold===800 && !e.stolen && !e.reaction)
+      return {...t,spin:1500,hold:1100};
+    return t;
+  }
   if(e.secret)return {cast:900,spin:3500,hold:secretAlertHold(e.secret)};
   if(e.gift && e.gift_reward)return {cast:900,spin:3500,hold:GIFT_WHEEL_MS+giftRewardHold(e)+300};
   return e.type === "fishduel" ? duelTimes(e) : catchTimes(e.fish, waiting);
@@ -423,7 +429,7 @@ function catchTimes(fish, waiting) {
   if (tier === "gold") return { cast: 900, spin: 3500, hold: CATCH_ALERT_HOLD.gold };
   if (tier === "red") return { cast: 900, spin: 3500, hold: CATCH_ALERT_HOLD.red };
   if (isShimmer(fish)) return { cast: 900, spin: 3500, hold: tier === "pink" ? 7000 : 4300 };
-  return waiting >= 2 ? { cast: 400, spin: 1800, hold: 800 } : { cast: 900, spin: 3500, hold: 1800 };
+  return waiting >= 2 ? { cast: 400, spin: 1500, hold: 1100 } : { cast: 900, spin: 3500, hold: 1800 };
 }
 const priceColor = (f) => f.collection === "stream_secret" ? (f.secret_color || "#55d6a0") : RARITY[tierOf(f)];
 // "2–5", "300", and for gold "500–?" (nobody knows how much the dearest one is worth)
@@ -897,3 +903,26 @@ const fishCanvas = (f, scale) => {
   if(shimmerFrame===null)shimmerFrame=requestAnimationFrame(animateShimmerSprites);
   return canvas;
 };
+
+// Tiny shared glyphs keep OBS and the browser on the same pixel grid.
+const fishingGlyphs={
+ coin:["..yyyyy..",".ywwyyyo.","ywyyyyyyo","ywyyoyyyo","yyyyoyyyo","yyyyoyyyo","yyyyyyyyo",".yoyyyoo.","..ooooo.."],
+ crown:["....y....","y..yyy..y","yy.yyy.yy","yyyyyyyyy","yyryyyryy",".yyyyyyy.",".ooooooo.",".yyyyyyy."],
+ swords:["ww.....ww","www...www",".www.www.","..wwwww..","...www...",".y.www.y.","..yy.yy..",".oyy.yyo.","y..y.y..y"],
+ rod:[".....yyyy","....y...w","...y....w","..y.....w",".o......r","ooy....rr","oyy.....w","o.......w"],
+ cat:["..o...o..","..oo.oo..","..ooooo..","o.okoko..","o.owwwo..",".ooooo...","..o..o...","..w..w..."],
+ gull:["...www...","..wkwg...","yywwwg...","..wwggg..","..wwgggg.","...wwwggg","...o.o..."],
+ lock:["...yyy...","..y...y..","..y...y..",".yyyyyyy.",".yyykyyy.",".yykkkyy.",".yyykyyy.",".ooooooo."],
+ star:["....y....","...yyy...","...yyy...","yyyyyyyyy",".yyyyyyy.","..yyyyy..","..yy.yy..",".yy...yy."],
+ clover:[".gg...gg.","gggg.gggg","gggg.gggg",".ggggggg.","...ggg...",".ggggggg.","gggg.gggg",".gg.g.gg.","....g...."]
+};
+const pixelMarkup={};
+function pixelIcon(kind){
+  if(pixelMarkup[kind])return pixelMarkup[kind];
+  const colors={y:"#ffce48",w:"#eaf4ff",o:"#e98732",g:kind==="gull"?"#8ea5b7":"#62da8b",r:"#fd5949",k:"#1a2028"};
+  const paths={};
+  fishingGlyphs[kind].forEach((row,y)=>[...row].forEach((c,x)=>{
+    if(colors[c])paths[c]=(paths[c]||"")+`M${x} ${y}h1v1h-1Z`;
+  }));
+  return pixelMarkup[kind]=`<svg aria-hidden="true" width="1em" height="1em" style="position:static;display:inline-block;width:1em;height:1em;vertical-align:-.1em" viewBox="0 0 9 9" shape-rendering="crispEdges">${Object.entries(paths).map(([c,path])=>`<path fill="${colors[c]}" d="${path}"/>`).join("")}</svg>`;
+}
