@@ -30,18 +30,20 @@ window.renderStreamSecrets = function(data) {
     by.textContent = revealed?.by || 'Not discovered';
     card.title = revealed ? revealed.name + ' · discovered by ' + revealed.by : 'Unopened secret';
     card.setAttribute('aria-label',card.title);
-    card.append(art,name,by);
+    card.append(art,name);
+    if (revealed?.command) {
+      const command=document.createElement('code');command.className='secret-command';
+      command.textContent=revealed.command;command.title='Command used for this catch';
+      card.append(command);
+    }
+    card.append(by);
     if (revealed) {
       const level=document.createElement('div');level.className='secret-level';
       level.textContent=revealed.secret_label||'Secret';
       const price=document.createElement('div');price.className='secret-price';
       price.textContent=Number(revealed.price||0).toLocaleString('en-US')+' coins';
       card.append(level,price);
-      if (revealed.command) {
-        const command=document.createElement('code');command.className='secret-command';
-        command.textContent=revealed.command;command.title='Command used for this catch';
-        card.append(command);
-      }
+
     }
     gallery.appendChild(card);
   }
