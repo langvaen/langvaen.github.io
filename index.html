@@ -36,6 +36,18 @@
   .legend .by { margin-top: 8px; font-size: 14px; color: var(--dim); }
   .legend .by b { color: var(--gold); }
   .legend .owner { margin-top: 3px; font-size: 11px; font-weight: 800; line-height: 14px; color: var(--gold); overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+  [hidden] { display:none !important; }
+  .collection { margin-top:24px; padding:16px; border:1px solid var(--line); background:#171a1f; }
+  .collection-heading { display:flex; flex-wrap:wrap; align-items:center; gap:10px 16px; margin-bottom:12px; }
+  .collection-heading h2 { margin:0; color:var(--collection-color); line-height:1.6; }
+  .collection-count { color:var(--dim); font-size:12px; white-space:nowrap; }
+  .collection details { margin-top:12px; }
+  .collection summary { width:fit-content; cursor:pointer; padding:6px 10px; border:1px solid var(--line); color:var(--dim); font-size:12px; user-select:none; }
+  .collection summary:hover, .collection summary:focus-visible { color:var(--text); border-color:var(--collection-color); }
+  .collection details[open] summary { margin-bottom:12px; }
+  .collection-empty { color:var(--dim); font-size:12px; }
+  .legend-unknown { height:40px; display:flex; align-items:center; justify-content:center; color:var(--gold); font:20px "Press Start 2P",monospace; }
+  @media(max-width:480px) { .collection { padding:12px; } .collection-preview .card { width:calc((100% - 12px)/3); min-width:0; } .collection-preview .secret-name { font-size:10px; } }
   .secrets-title { color: #55d6a0; }
   .secret-card { width: 112px; min-height: 104px; padding: 6px; text-align: center; border-color: #3d695b; border-bottom: 3px solid #55d6a0; }
   .secret-card .art { height: 40px; display: flex; align-items: center; justify-content: center; }
@@ -127,11 +139,20 @@
 </nav>
 <main>
   <section id="fame" class="on">
-    <h2>LEGENDS · ONE OF A KIND</h2>
-    <div class="legends" id="legends"></div>
-    <h2 class="secrets-title">STREAM SECRETS</h2>
-    <p class="secrets-note">Discover hidden catches on stream.</p>
-    <div class="legends" id="stream-secrets" aria-label="Stream Secrets gallery"></div>
+    <div class="collection" style="--collection-color:var(--gold)">
+      <div class="collection-heading"><h2>LEGENDS</h2><span class="collection-count" id="legends-count"></span></div>
+      <div class="legends collection-preview" id="legends-preview" aria-label="Latest legend discoveries"></div>
+      <details id="legends-details"><summary>Show collection</summary>
+        <div class="legends" id="legends" aria-label="Full legends collection"></div>
+      </details>
+    </div>
+    <div class="collection" style="--collection-color:#55d6a0">
+      <div class="collection-heading"><h2 class="secrets-title">STREAM SECRETS</h2><span class="collection-count" id="stream-secrets-count"></span></div>
+      <div class="legends collection-preview" id="stream-secrets-preview" aria-label="Latest secret discoveries"></div>
+      <details id="stream-secrets-details"><summary>Show collection</summary>
+        <div class="legends" id="stream-secrets" aria-label="Full Stream Secrets collection"></div>
+      </details>
+    </div>
     <h2>RARE CATCHES</h2>
     <div class="rare" id="rare"></div>
     <h2>FIRST EVER CAUGHT BY</h2>
@@ -193,7 +214,7 @@
   Duels: rod + level + streak = Duel Power, the duel screen shows the real odds first. Updates every few minutes during the stream.</footer>
 <script src="fish-sprites.js"></script>
 <script src="duel-leaderboards.js?v=2"></script>
-<script src="stream-secrets.js?v=5-command-position"></script>
+<script src="stream-secrets.js?v=6-compact-collections"></script>
 <script>
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
   const when = (t) => (t ? new Date(t * 1000).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" }) : "long ago");
@@ -238,7 +259,8 @@
       c.className = "card legend" + (own ? " caught" : "");
       const art = document.createElement("div");
       art.className = "art";
-      art.appendChild(own ? big(f, 32) : silhouette("gold", 2));
+      if(own){art.appendChild(big(f,32));c.dataset.caughtAt=own.at||0;}
+      else {const unknown=document.createElement('span');unknown.className='legend-unknown';unknown.textContent='?';art.append(unknown);}
       c.appendChild(art);
       if (own) {
         const owner = document.createElement('div');
@@ -251,6 +273,7 @@
       c.setAttribute('aria-label', c.title);
       leg.appendChild(c);
     }
+    updateCollectionPreview('legends');
 
     renderStreamSecrets(D);
 
