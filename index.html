@@ -215,7 +215,7 @@
   Duels: rod + level + streak = Duel Power, the duel screen shows the real odds first. Updates every few minutes during the stream.</footer>
 <script src="fish-sprites.js"></script>
 <script src="duel-leaderboards.js?v=2"></script>
-<script src="stream-secrets.js?v=8-bigger-icons-no-prices"></script>
+<script src="stream-secrets.js?v=9-secret-leaderboards"></script>
 <script>
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
   const when = (t) => (t ? new Date(t * 1000).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" }) : "long ago");
@@ -333,8 +333,11 @@
     const rankedFishers = P.filter((p) => p.fish_ranked ?? fishers.includes(p))
       .sort((a, b) => fishingScore(b) - fishingScore(a));
     const kinds = (p) => Object.keys(p.catch).length;
+    const secretRanks = streamSecretLeaderboards(D);
     document.getElementById("boards").innerHTML =
       board("BEST FISHERS · FISHING SCORE", rankedFishers, (p) => fishingScore(p).toLocaleString("en-US"))
+      + board("STREAM SECRETS · COINS EARNED", secretRanks.coins, (p) => p.secret_coins.toLocaleString("en-US"))
+      + board("STREAM SECRETS · SOLVED", secretRanks.solved, (p) => p.secret_count.toLocaleString("en-US"))
       + board("COLLECTORS · KINDS CAUGHT", [...fishers].sort((a, b) => kinds(b) - kinds(a)), (p) => `${kinds(p)}/${D.fish.length}`)
       + board("MOST CASTS", [...fishers].sort((a, b) => b.casts - a.casts), (p) => p.casts)
       + board("MOST LOYAL · 🍀 STREAK", P.filter((p) => p.streak).sort((a, b) => b.streak - a.streak || b.best_streak - a.best_streak),
