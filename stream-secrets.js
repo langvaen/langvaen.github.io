@@ -54,10 +54,10 @@ window.renderStreamSecrets = function(data) {
       card.style.setProperty('--secret-color',color);
     }
     if (revealed?.rows && revealed?.pal) {
-      art.appendChild(spriteCanvas(revealed.rows, revealed.pal, 1));
+      art.appendChild(spriteCanvas(revealed.rows, revealed.pal, 2));
     } else {
       art.textContent = '?';
-      art.style.cssText = 'height:40px;color:#55d6a0;font:24px "Press Start 2P",monospace';
+      art.style.cssText = 'height:96px;color:#55d6a0;font:24px "Press Start 2P",monospace';
     }
     const name = document.createElement('div');
     name.className = 'secret-name';
@@ -77,9 +77,7 @@ window.renderStreamSecrets = function(data) {
     if (revealed) {
       const level=document.createElement('div');level.className='secret-level';
       level.textContent=revealed.secret_label||'Secret';
-      const price=document.createElement('div');price.className='secret-price';
-      price.textContent=Number(revealed.price||0).toLocaleString('en-US')+' coins';
-      card.append(level,price);
+      card.append(level);
 
     }
     gallery.appendChild(card);
