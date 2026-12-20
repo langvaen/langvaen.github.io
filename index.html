@@ -146,10 +146,121 @@
   @media (max-width: 560px) { .duel .side { flex-wrap: wrap; } .duel .side .nm { width: auto; flex: 1; } .duel .fish { order: 3; flex-basis: 100%; } }
   footer { text-align: center; color: var(--dim); font-size: 13px; padding: 20px; }
   footer a { color: var(--acc); }
+  /* Hall of Fame: compact summaries, full-size collections. */
+  html { scroll-padding-top:var(--nav-height,110px); }
+  :root { --dim:#a6afbc; }
+  button,input,summary,a { touch-action:manipulation; }
+  :focus-visible { outline:2px solid #fff; outline-offset:3px; }
+  a.user, .nm, .board a { color:inherit; text-decoration:none; }
+  a.user:hover, .nm:hover { text-decoration:underline; }
+  .board h3, h2 { line-height:1.55; }
+  nav button { line-height:1.45; }
+  #notice { text-align:center; font-size:14px; color:#ffcc7c; }
+  #notice button,.more,.filter button,.collection summary,.ledger summary { background:var(--card); color:var(--text); border:1px solid #454c58; padding:8px 12px; font:700 14px Manrope,sans-serif; cursor:pointer; }
+  #notice button { margin:6px; }
+  .more { display:block; margin:12px auto; }
+  .collection details { margin-top:10px; }
+  .collection-preview .legend,.collection-preview > .secret-card { padding:5px; }
+  .collection-preview .secret-card .art canvas { width:36px; height:36px; }
+  .legend .owner,.collection-preview .secret-card .secret-owner { font-size:12px; }
+  .collection-preview .owner,.collection-preview .secret-owner { display:block; }
+  .collection-preview .card { position:relative; }
+  .collection-preview a.user::after { content:""; position:absolute; inset:0; }
+  .legends:not(.collection-preview) { display:grid; grid-template-columns:repeat(auto-fill,minmax(min(134px,100%),1fr)); gap:10px; }
+  .legends:not(.collection-preview) .card { width:100%; min-width:0; height:auto; padding:10px 6px; display:flex; flex-direction:column; align-items:center; }
+  .legends:not(.collection-preview) .art { width:100%; }
+  .legends:not(.collection-preview) .legend .art { height:70px; }
+  .legends:not(.collection-preview) .legend canvas { max-width:100%; max-height:58px; }
+  .legends:not(.collection-preview) .owner,.secret-card.discovered .secret-owner { font-size:13px; line-height:1.5; }
+  .secret-name,.trophy-name { display:block; font-size:14px; line-height:1.35; min-height:0; font-weight:800; margin:5px 0; overflow-wrap:anywhere; }
+  .secret-card .secret-command { color:#c2ccda; font:12px/1.45 Consolas,monospace; margin:0 0 8px; overflow-wrap:anywhere; }
+  .secret-level,.caught-date { font-size:12px; line-height:1.45; }
+  .caught-date { color:var(--dim); }
+  .legends:not(.collection-preview) .secret-owner, .legends:not(.collection-preview) .owner,#player-secrets .secret-level { margin-top:auto; }
+  #player-secrets .secret-owner,.collection-preview .trophy-name,.collection-preview .caught-date { display:none; }
+  .locked-note,.archive-note { color:var(--dim); font-size:14px; line-height:1.5; margin:12px 0; }
+  .locked-note summary { width:100%; }
+  .locked-grid { margin-top:12px; display:grid; grid-template-columns:repeat(auto-fill,minmax(38px,1fr)); gap:6px; }
+  .locked-grid span { background:var(--card); padding:10px 0; text-align:center; color:var(--collection-color); font:14px "Press Start 2P",monospace; }
+  .kind .n { font-size:14px; line-height:1.35; overflow-wrap:anywhere; }
+  .kind .s { font-size:13px; white-space:normal; overflow-wrap:anywhere; }
+  .kind { display:flex; flex-direction:column; align-items:stretch; gap:4px; }
+  .kind .cnt { margin-top:auto; padding-top:6px; }
+  .kind.dim { opacity:1; }
+  .kind.dim canvas { opacity:.58; }
+  .dark-sprite { filter:drop-shadow(1px 0 #afbec6) drop-shadow(-1px 0 #afbec6) drop-shadow(0 1px #afbec6) drop-shadow(0 -1px #afbec6); }
+  #player-legends .owner { display:none; }
+  #player-legends .caught-date { margin-top:auto; }
+  #player-legends .trophy-name { margin-bottom:9px; }
+  .rare .row { line-height:1.5; }
+  .secret-card[data-art="krutti"] canvas { filter:drop-shadow(1px 0 #b9967b) drop-shadow(-1px 0 #b9967b) drop-shadow(0 -1px #b9967b); }
+  .collection-preview .secret-card[data-art="wrong_command"] canvas { width:42px; height:42px; }
+  .legends:not(.collection-preview) .secret-card .secret-command { max-width:100%; }
+  .collection-preview .legend .art canvas { max-width:100%; }
+  #player-legends .art canvas { max-width:100%; }
+  .rare .row .caught-date { overflow-wrap:anywhere; }
+  .rare .secret-command { font-size:13px; }
+  .me { display:block; padding:18px; }
+  .identity { display:flex; align-items:center; gap:18px; margin-bottom:16px; }
+  .identity canvas { width:58px; image-rendering:pixelated; }
+  .identity div { min-width:0; }
+  .identity h3 { font-size:clamp(12px,2vw,17px); margin:0; color:var(--text); }
+  .identity p { color:var(--dim); margin:6px 0 0; font-weight:700; font-size:14px; }
+  .album-links { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; margin:12px 0; }
+  .album-links a { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:6px; color:var(--tone); background:var(--bg); padding:12px; border-bottom:3px solid; text-decoration:none; font-weight:800; }
+  .album-links a:hover { background:#232831; }
+  .album-links b { font:13px/1.6 "Press Start 2P",monospace; }
+  .me .stats { grid-template-columns:repeat(4,minmax(0,1fr)); }
+  .me .stat span,.me .stats-note { font-size:13px; }
+  .me .stat b { font-size:12px; }
+  .ledger { margin-top:12px; }
+  .ledger summary { width:fit-content; }
+  .ledger p { font-size:14px; color:#c1c8d2; line-height:1.6; margin:12px 0; }
+  .ledger .stats { grid-template-columns:repeat(auto-fit,minmax(min(172px,100%),1fr)); }
+  .filter { flex-wrap:wrap; overflow-wrap:anywhere; }
+  .duel .side .nm { width:clamp(150px,24vw,232px); white-space:normal; overflow-wrap:anywhere; }
+  .duel .side small { white-space:nowrap; }
+  .duel .res { line-height:1.55; }
+  .board li .nm { white-space:normal; overflow-wrap:anywhere; }
+  .board li .v { flex:none; }
+  .board .duel-link { min-width:0; }
+  .board .duel-link:hover { color:var(--acc); }
+  .board li .i { flex:none; }
+  .tag { color:#79e3dc; font-size:12px; font-weight:800; }
+  .rulebox h2 { color:var(--acc); }
+  @media(max-width:680px) {
+    .me { padding:12px; }
+    .me .stats { grid-template-columns:repeat(2,minmax(0,1fr)); }
+    .me .stat b { font-size:11px; }
+    .album-links { gap:5px; }
+    .album-links a { flex-direction:column; padding:9px 3px; font-size:13px; }
+    .album-links b { font-size:11px; }
+    .duel .side { flex-wrap:wrap; }
+    .duel .side .nm { width:auto; flex:1; }
+    .duel .fish { order:3; flex-basis:100%; }
+    .identity { gap:12px; margin-bottom:10px; }
+    .identity canvas { width:46px; }
+    .identity p { font-size:13px; }
+    header { padding:15px 10px 6px; }
+    header p { font-size:12px; }
+    nav { padding:6px; gap:4px; }
+    nav button { font-size:9px; flex:1 0 auto; padding:9px 5px; }
+    .grid { grid-template-columns:repeat(auto-fill,minmax(min(124px,100%),1fr)); }
+    h2 { font-size:12px; }
+    .legends:not(.collection-preview) { grid-template-columns:repeat(auto-fill,minmax(min(125px,100%),1fr)); gap:8px; }
+  }
+  @media(max-width:360px) {
+    main { padding-inline:10px; }
+    .collection { padding:10px; }
+    .me .stat { padding:7px; }
+    .me .stat b { font-size:10px; }
+  }
+
+  .rt td:first-child{line-height:1.6} @media(max-width:560px){.rt td:first-child{width:35%;overflow-wrap:anywhere}}
 </style>
 </head>
 <body>
-<header><h1>🎣 LANGVAEN<br>HALL OF FAME</h1><p id="updated">loading…</p></header>
+<header><h1>🎣 LANGVAEN<br>HALL OF FAME</h1><p id="updated" aria-live="polite">loading…</p></header>
 <nav>
   <button data-s="fame" class="on">HALL OF FAME</button>
   <button data-s="tops">LEADERBOARDS</button>
@@ -157,6 +268,7 @@
   <button data-s="album">MY ALBUM</button>
   <button data-s="rules">HOW TO PLAY</button>
 </nav>
+<div id="notice" role="status" hidden></div>
 <main>
   <section id="fame" class="on">
     <div class="collection" style="--collection-color:var(--gold)">
@@ -182,59 +294,53 @@
     <div class="boards" id="boards"></div>
   </section>
   <section id="duels">
-    <div class="boards" id="duelboards"></div>
+    <div class="archive-note" id="duelperiod"></div><div class="boards" id="duelboards"></div>
     <h2>FISHING DUELS · HISTORY</h2>
     <div class="filter" id="duelfilter" hidden></div>
     <div class="duels" id="duellist"></div>
   </section>
   <section id="rules">
     <div class="card rulebox">
-      <h2 style="margin-top:0">START IN 10 SECONDS</h2>
-      <p>Come to <a href="https://twitch.tv/langvaen">twitch.tv/langvaen</a> and type <b>!cast</b> in chat. You stand on the pier and catch a fish
-        — its price goes to your coins. Your first cast ever is always a good one. Cast again every minute.</p>
-      <h2>COMMANDS</h2>
-      <table class="rt">
-        <tr><td>!cast</td><td>fish (once a minute; the timer is by your name on the pier)</td></tr>
-        <tr><td>!net</td><td>a fish jumped out of the water? the first to type it gets the fish</td></tr>
-        <tr><td>!duel @nick 300</td><td>a fishing duel for 10–500 coins as usual. Larger stakes are capped at 10% of each player's current balance. 3 reels each, the dearer catch wins both stakes. <b>!duel 300</b> = anyone may take it</td></tr>
-        <tr><td>!ok</td><td>accept a duel (or <b>!decline</b>)</td></tr>
-        <tr><td>!me</td><td>your level, rod, coins and a link to your page here</td></tr>
-        <tr><td>!coins</td><td>your balance</td></tr>
-        <tr><td>!shop</td><td>the shop on screen (once in 5 minutes)</td></tr>
-        <tr><td>!rod buy</td><td>the next rod level: better luck for rare fish and more duel power</td></tr>
-        <tr><td>!skin name</td><td>buy or wear a complete fishing outfit; <b>!look</b> shows yours</td></tr>
-        <tr><td>!shoo</td><td>the seagull stole a catch? scare it off (10% of the fish for you)</td></tr>
-        <tr><td>GG</td><td>right after someone catches a red or gold fish — 5 to 100 coins for the cheer</td></tr>
-        <tr><td>!help</td><td>all this in one line in chat</td></tr>
-      </table>
-      <h2>FREE COINS AND LUCK</h2>
-      <ul>
-        <li>+100 coins for your first message each stream, +50 every 30 minutes in chat.</li>
-        <li>🍀 Luck streak: every stream in a row you fish, +5% luck for rare fish (up to +50%). Rods add +20% per level.</li>
-        <li>🎯 WANTED: one fish each stream pays double — see the sign under the pier.</li>
-        <li>🐟 Chat goal: when the chat catches 100 fish together, a feeding frenzy starts for everyone.</li>
-        <li>Follow the channel: your next cast has double luck. A raid starts a feeding frenzy.</li>
-      </ul>
-      <h2>RARITY</h2>
-      <p>white &lt; light blue &lt; blue &lt; <span style="color:#9b6ad6">purple</span> &lt; <span style="color:#ff4fd8">pink</span> &lt;
-        <span style="color:#ff3b3b">red</span> &lt; <span style="color:#f0c030">gold</span>. Gold fish are one of a kind: whoever catches one owns it
-        forever — it goes to LEGENDS on this page.</p>
-      <h2>DUELS</h2>
-      <p>Duel power = rod + level + luck streak; the screen shows the odds first. The one 10+ points behind gets a free re-spin of their
-        worst reel, and if they win it's an upset with a bonus.</p>
+<h2>START IN 10 SECONDS</h2>
+<p>Join <a href="https://twitch.tv/langvaen">Langvaen on Twitch</a> and type <b>!cast</b> in chat. Your first catch gets a boost. Cast again every minute at the winter pond.</p>
+<h2>COMMANDS</h2>
+<table class="rt">
+<tr><td>!cast</td><td>Cast your line. A single <b>c</b> or <b>!</b> works too.</td></tr>
+<tr><td>!net</td><td>Type <b>net</b> or <b>!net</b> first when a fish jumps.</td></tr>
+<tr><td>!me</td><td>Check your rank and open your personal album.</td></tr>
+<tr><td>!coins</td><td>Check your available balance.</td></tr>
+<tr><td>!shop</td><td>Show the shop on stream. Available every five minutes.</td></tr>
+<tr><td>!rod buy</td><td>Buy the next rod for better luck and duel power.</td></tr>
+<tr><td>!skin name</td><td>Buy or equip an outfit. Use <b>!look</b> to see yours.</td></tr>
+<tr><td>!shoo</td><td>Chase off the cat or seagull. The first rescuer gets 10% of the catch value.</td></tr>
+<tr><td>GG</td><td>Celebrate a red or gold catch for a chance to earn 5–100 coins.</td></tr>
+<tr><td>!help</td><td>Get the rules in chat.</td></tr>
+</table>
+<h2>COLLECTIONS</h2>
+<p>White → light blue → blue → purple → pink → red → gold. Each gold legend has one owner. The album counts regular species and bonus items separately from legends and secrets.</p>
+<p><b>Stream Secrets.</b> Try <b>!cast</b> followed by a phrase from the stream. Each secret can be solved once. The winning phrase appears in the collection after discovery.</p>
+<p><b>Gifts.</b> A purple present spins the wheel for a pink, red or gold prize. The prize goes into your album.</p>
+<p><b>✦ Shimmer</b> marks a special version of a catch. It counts toward the same species.</p>
+<p><b>Bonus items.</b> XP Scroll adds one level. Lucky Clover adds one step to your luck streak. Rod Upgrade Kit upgrades your rod for free. With a maxed rod, a kit pays the average value of regular fish of that rarity.</p>
+<h2>COINS AND LUCK</h2>
+<ul><li>Your first message each stream earns 100 coins. Every 30 minutes in chat earns 50 more.</li>
+<li>Fish on consecutive streams to gain 5% luck per step, up to 50%. Each rod level adds another 20%.</li>
+<li>Every 100 catches toward the shared goal start a Feeding Frenzy.</li></ul>
+<h2>DUELS</h2>
+<p>Type <b>!duel @nick 300</b> to challenge a player or <b>!duel 300</b> for an open challenge. Answer with <b>!ok</b> or <b>!decline</b>. Standard stakes are 10–500 coins. Larger stakes are limited to 10% of each viewer’s balance.</p>
+<p>Each player reels in three catches. The highest total wins the stakes and a draw returns both stakes. Rod, level and streak affect duel power. A player trailing by at least 10 power gets a re-spin of their weakest catch and a bonus if they win.</p>
     </div>
   </section>
   <section id="album">
-    <div class="find"><input id="who" placeholder="your Twitch nickname" autocomplete="off"><button id="go">SHOW</button></div>
+    <div class="find"><input id="who" aria-label="Twitch nickname" placeholder="your Twitch nickname" autocomplete="off"><button id="go">SHOW</button></div>
     <div id="mine"></div>
   </section>
 </main>
-<footer>Fish on <a href="https://twitch.tv/langvaen">twitch.tv/langvaen</a>: type <b>!cast</b> in chat. 🍀 Every stream in a row
-  you fish on (at least one !cast): +5% luck for rare fish (up to +50%); a stream without fishing costs 15%. Each rod level (!rod buy) adds +20% more (Golden Rod +80%).
-  Duels: rod + level + streak = Duel Power, the duel screen shows the real odds first. Updates every few minutes during the stream.</footer>
-<script src="fish-sprites.js"></script>
+<footer><a href="https://twitch.tv/langvaen">twitch.tv/langvaen</a> · Type <b>!cast</b> to fish · <a href="?rules">How to play</a>
+</footer>
+<script src="fish-sprites.js?v=11"></script>
 <script src="duel-leaderboards.js?v=2"></script>
-<script src="stream-secrets.js?v=10-player-secret-albums"></script>
+<script src="stream-secrets.js?v=11-gallery"></script>
 <script>
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
   const when = (t) => (t ? new Date(t * 1000).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" }) : "long ago");
@@ -247,11 +353,75 @@
   const albumSize = () => D.fish.filter(albumKind).length;
 
   // ---- tabs ----
-  const show = (s) => {
-    document.querySelectorAll("nav button").forEach((b) => b.classList.toggle("on", b.dataset.s === s));
-    document.querySelectorAll("section").forEach((x) => x.classList.toggle("on", x.id === s));
-  };
-  document.querySelectorAll("nav button").forEach((b) => (b.onclick = () => show(b.dataset.s)));
+  const selectors = ['fame','tops','duels','album','rules'];
+  const nav = document.querySelector('nav');
+  new ResizeObserver(()=>document.documentElement.style.setProperty('--nav-height',nav.offsetHeight+12+'px')).observe(nav);
+  const userLink=(name,login=name,cls='')=>`<a class="user ${cls}" href="?u=${encodeURIComponent(String(login).toLowerCase())}">${esc(name)}</a>`;
+  const tabLink=s=>s==='fame'?location.pathname:'?'+s;
+  function show(s) {
+    for(const b of nav.querySelectorAll('button')){
+      b.classList.toggle('on',b.dataset.s===s);
+      if(b.dataset.s===s)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');
+    }
+    document.querySelectorAll('section').forEach(x=>x.classList.toggle('on',x.id===s));
+  }
+  let rankedFishers=[], currentAlbum='',duelLimit=25;
+  const painted=new Set();
+  function route(refresh=false,returning=false) {
+    const q=new URLSearchParams(location.search);
+    const s=q.has('u')?'album':q.has('duel')||q.has('duels')?'duels':selectors.find(k=>q.has(k))||'fame';
+    show(s);
+    if(!D)return;
+    const rendered=painted.has(s);
+    if(s==='fame'&&!rendered)renderFame();
+    if(s==='tops'&&!rendered)renderBoards();
+    if(s==='duels'&&!rendered)renderDuels(q.get('duels'),q.get('duel'));
+    if(s==='album'&&!rendered)openAlbum(q.get('u')||'');
+    painted.add(s);
+    if(!refresh&&!returning) {
+      if(s==='album'&&['#my-fish','#my-gold','#my-secrets'].includes(location.hash)){
+        document.getElementById(location.hash.slice(1))?.scrollIntoView();return;
+      }
+      if(s==='duels'&&(q.get('duel')||q.get('duels')))document.getElementById('duelfilter').scrollIntoView();
+      else window.scrollTo(0,0);
+    }
+  }
+  function visit(href) {
+    if(new URL(href,location.href).href!==location.href)history.pushState(null,'',href);
+    painted.delete('duels'); painted.delete('album'); duelLimit=25;
+    route();
+  }
+  nav.querySelectorAll('button').forEach(b=>b.onclick=()=>visit(b.dataset.s==='album'&&currentAlbum?'?u='+encodeURIComponent(currentAlbum):tabLink(b.dataset.s)));
+  document.addEventListener('click',event=>{
+    const a=event.target.closest('a.user,a.duel-link,a.match-filter');
+    if(!a||event.defaultPrevented||event.button!==0||event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;
+    event.preventDefault();visit(a.getAttribute('href'));
+  });
+  window.addEventListener('popstate',()=>{painted.delete('album');painted.delete('duels');duelLimit=25;route(false,true)});
+  const labels={xpscroll:'+1 level',clover:'+1 luck streak',rodkit:'Rod upgrade or coins at max level'};
+  const label=f=>labels[f.id]||f.price.toLocaleString('en-US')+' coins';
+  const displayColor=f=>tierOf(f)==='purple'?'#bc9aff':priceColor(f);
+  function trophy(f,own) {
+    const c=document.createElement('div');
+    c.className='card legend caught';c.dataset.caughtAt=own.at||0;
+    const art=document.createElement('div');art.className='art';art.append(big(f,54));c.append(art);
+    c.insertAdjacentHTML('beforeend',`<div class="trophy-name">${esc(f.name)}</div>${userLink(own.by,own.login||own.by,'owner')}<div class="caught-date">${own.at?esc(when(own.at)):'Personal catch'}</div>`);
+    c.title=f.name+' · '+own.by+(own.at?' · '+when(own.at):'');c.setAttribute('aria-label',c.title);
+    return c;
+  }
+  function locked(kind,total) {
+    const list=document.getElementById(kind),details=list.parentElement;
+    details.querySelector('.locked-note')?.remove();
+    const count=Math.max(0,total-list.children.length);
+    list.dataset.total=total;
+    if(count){
+      const note=document.createElement('details');note.className='locked-note';
+      note.innerHTML=`<summary>${count} still undiscovered</summary><div class="locked-grid" aria-hidden="true"></div>`;
+      note.ontoggle=()=>{if(note.open&&!note.lastChild.childElementCount)note.lastChild.innerHTML='<span>?</span>'.repeat(count)};
+      details.append(note);
+    }
+    updateCollectionPreview(kind);
+  }
 
   function kindCard(f, title, sub, cnt) {
     const d = document.createElement("div");
@@ -260,6 +430,7 @@
     const art = document.createElement("div");
     art.className = "art";
     art.appendChild(title ? big(f, 44) : silhouette(tierOf(f), 2));
+    if(title&&['eel','catfish'].includes(f.id))art.firstChild.classList.add('dark-sprite');
     d.appendChild(art);
     d.insertAdjacentHTML("beforeend", `<div class="n">${title ? esc(title) : "???"}</div><div class="s">${sub || ""}</div>`
       + (cnt ? `<div class="cnt">×${cnt}</div>` : ""));
@@ -274,31 +445,17 @@
     byId = Object.fromEntries(D.fish.map((f) => [f.id, f]));
     document.getElementById("updated").textContent = "updated " + new Date(D.updated * 1000).toLocaleString();
 
-    // legends: owner and date, or a silhouette while it is still in the pond
-    const leg = document.getElementById("legends");
-    leg.innerHTML = "";
-    for (const f of D.fish.filter((f) => f.tier === "unique")) {
-      const own = D.legends[f.id];
-      const c = document.createElement("div");
-      c.className = "card legend" + (own ? " caught" : "");
-      const art = document.createElement("div");
-      art.className = "art";
-      if(own){art.appendChild(big(f,32));c.dataset.caughtAt=own.at||0;}
-      else {const unknown=document.createElement('span');unknown.className='legend-unknown';unknown.textContent='?';art.append(unknown);}
-      c.appendChild(art);
-      if (own) {
-        const owner = document.createElement('div');
-        owner.className = 'owner';
-        owner.textContent = own.by;
-        owner.title = own.by;
-        c.appendChild(owner);
-      }
-      c.title = own ? `${f.name} · caught by ${own.by} · ${when(own.at)}` : '??? · still in the pond…';
-      c.setAttribute('aria-label', c.title);
-      leg.appendChild(c);
-    }
-    updateCollectionPreview('legends');
-
+    rankedFishers=D.players.filter(p=>p.fish_ranked??(p.total&&!D.not_in_fish_top.includes(p.login)))
+      .sort((a,b)=>(b.fishing_score??b.total)-(a.fishing_score??a.total));
+    painted.clear();
+    route(again);
+  }
+  function renderFame(){
+    const leg=document.getElementById('legends');
+    leg.replaceChildren();
+    const legends=D.fish.filter(f=>f.tier==='unique');
+    for(const f of legends.filter(f=>D.legends[f.id]).sort((a,b)=>D.legends[b.id].at-D.legends[a.id].at))leg.append(trophy(f,D.legends[f.id]));
+    locked('legends',D.legend_count??legends.length);
     renderStreamSecrets(D);
 
     // rare catches, newest first, by day
@@ -319,9 +476,17 @@
       const row = document.createElement("div");
       row.className = "row";
       row.style.setProperty("--c", priceColor(f));
-      row.appendChild(big(f, 22));
+      const icon=big(f,22);
+      if(['eel','catfish'].includes(f.id))icon.classList.add('dark-sprite');
+      row.appendChild(icon);
       const copy=document.createElement('span');copy.className='rare-copy';
-      copy.innerHTML=`<b>${esc(r.name)}</b> caught <b style="color:${priceColor(f)}">${esc(f.name)}</b>`;
+      copy.innerHTML=`<b>${userLink(r.name)}</b> caught <b style="color:${displayColor(f)}">${esc(f.name)}</b>`;
+      if(r.variant==='shimmer')copy.insertAdjacentHTML('beforeend',' <span class="tag">✦ Shimmer</span>');
+      if(r.source||Number.isFinite(r.paid)){
+        const note=document.createElement('span');note.className='caught-date';
+        note.textContent=' · '+[r.source,Number.isFinite(r.paid)&&r.paid>0?'+'+r.paid.toLocaleString('en-US')+' coins':labels[f.id]&&r.source!=='duel'?labels[f.id]:null].filter(Boolean).join(' · ');
+        copy.append(note);
+      }
       if (r.secret) {
         row.classList.add('secret-catch');
         const label=document.createElement('span');label.textContent=' · '+(f.secret_label||'Secret');
@@ -341,49 +506,37 @@
     firsts.innerHTML = "";
     for (const f of D.fish.filter(albumKind)) {  // every fish shown; the legends stay secret above
       const who = D.firsts[f.id];
-      const card = kindCard(f, f.name, who ? "first: " + esc(who.by) : "nobody yet");
+      const card = kindCard(f, f.name, who ? "first: " + userLink(who.by) : "nobody yet");
       if (!who) card.classList.add("dim");
       firsts.appendChild(card);
     }
 
-    // leaderboards
+  }
+  function renderBoards(){
     const P = D.players;
     const board = (title, list, val) => `<div class="card board"><h3>${title}</h3><ol>${list.length ? list.slice(0, 10).map((p, i) =>
-      `<li><span class="i">${i + 1}</span><span${p.login ? ` class="nm" data-u="${esc(p.login)}"` : ""}>${esc(p.name)}</span><span class="v">${val(p)}</span></li>`).join("")
+      `<li><span class="i">${i + 1}</span>${p.login?userLink(p.name,p.login,'nm'):esc(p.name)}<span class="v">${val(p)}</span></li>`).join("")
       : `<li class="empty">nobody yet</li>`}</ol></div>`;
     const fishers = P.filter((p) => p.total && !D.not_in_fish_top.includes(p.login));
     const fishingScore = (p) => p.fishing_score ?? p.total;
-    const rankedFishers = P.filter((p) => p.fish_ranked ?? fishers.includes(p))
-      .sort((a, b) => fishingScore(b) - fishingScore(a));
+
     const secretRanks = streamSecretLeaderboards(D);
     document.getElementById("boards").innerHTML =
-      board("BEST FISHERS · FISHING SCORE", rankedFishers, (p) => fishingScore(p).toLocaleString("en-US"))
-      + board("STREAM SECRETS · COINS EARNED", secretRanks.coins, (p) => p.secret_coins.toLocaleString("en-US"))
-      + board("STREAM SECRETS · SOLVED", secretRanks.solved, (p) => p.secret_count.toLocaleString("en-US"))
-      + board("COLLECTORS · KINDS CAUGHT", [...fishers].sort((a, b) => kinds(b) - kinds(a)), (p) => `${kinds(p)}/${albumSize()}`)
+      board("BEST FISHERS", rankedFishers, (p) => fishingScore(p).toLocaleString("en-US"))
+      + board("SECRET COINS", secretRanks.coins, (p) => p.secret_coins.toLocaleString("en-US"))
+      + board("SECRETS SOLVED", secretRanks.solved, (p) => p.secret_count.toLocaleString("en-US"))
+      + board("COLLECTORS", [...fishers].sort((a, b) => kinds(b) - kinds(a)), (p) => `${kinds(p)}/${albumSize()}`)
       + board("MOST CASTS", [...fishers].sort((a, b) => b.casts - a.casts), (p) => p.casts)
       + board("MOST LOYAL · 🍀 STREAK", P.filter((p) => p.streak).sort((a, b) => b.streak - a.streak || b.best_streak - a.best_streak),
         (p) => `🍀${p.streak} · +${Math.min(p.streak, 10) * 5}%`)
       + board("TOP LEVELS · ⭐", [...fishers].filter((p) => p.level).sort((a, b) => b.xp - a.xp), (p) => `Lv ${p.level}`)
       + board("DUEL POWER · ⚔️", [...fishers].filter((p) => p.power).sort((a, b) => b.power - a.power), (p) => p.power)
       + board("RICHEST", P.filter((p) => !D.not_in_rich_top.includes(p.login)).sort((a, b) => b.coins - a.coins), (p) => p.coins.toLocaleString("en-US"));
-    document.querySelectorAll("#boards .nm").forEach((n) => (n.onclick = () => openAlbum(n.dataset.u)));
-
-    renderDuels();
-    const q = new URLSearchParams(location.search);
-    if (again) {  // new data while the page is open: stay on the tab, keep the album / duel filter
-      if (q.get("u") && document.querySelector("nav button.on")?.dataset.s === "album") openAlbum(q.get("u"));
-      if (q.get("duel")) renderDuels("", q.get("duel"));
-      else if (q.get("duels")) renderDuels(q.get("duels"));
-    } else if (q.get("u")) { openAlbum(q.get("u")); show("album"); }
-    else if (q.has("duel")) { renderDuels("", q.get("duel")); show("duels"); }
-    else if (q.has("duels")) { renderDuels(q.get("duels")); show("duels"); }
-    else if (q.has("rules")) show("rules");
   }
-
   // ---- fishing duels: who did best, then every duel, newest first, by day ----
   function renderDuels(who, matchKey) {
     const all = [...(D.duels || [])].sort((a, b) => b.at - a.at);
+    document.getElementById('duelperiod').textContent=all.length?'Records from the latest '+all.length+' matches · '+when(all.at(-1).at)+' – '+when(all[0].at):'';
     const resets = new Map(D.players.filter((p) => p.stats_reset_at).map((p) => [p.login, p.stats_reset_at]));
     const rankedSide = (d, side) => Number(d.at) >= (resets.get(d.logins?.[side]) || 0);
     const records = duelLeaderboards(all, rankedSide);
@@ -397,14 +550,14 @@
     const S = Object.values(st);
     const board = (title, list, val) => `<div class="card board"><h3>${title}</h3><ol>${list.length ? list.slice(0, 10).map((p, i) =>
       p.duel
-        ? `<li><a class="duel-link" data-duel="${esc(p.duel)}" href="${esc(duelHref(p.duel))}" aria-label="Show this duel"><span class="i">${i + 1}</span><span class="nm">${esc(p.name)}</span><span class="v">${val(p)}</span></a></li>`
-        : `<li><span class="i">${i + 1}</span><span class="nm" data-u="${esc(p.login)}">${esc(p.name)}</span><span class="v">${val(p)}</span></li>`).join("")
+        ? `<li><a class="duel-link" data-duel="${esc(p.duel)}" href="${esc(duelHref(p.duel))}" aria-label="Show duel for ${esc(p.name)}"><span class="i">${i + 1}</span><span class="nm">${esc(p.name)}</span><span class="v">${val(p)}</span></a></li>`
+        : `<li><span class="i">${i + 1}</span><a class="nm match-filter" href="?duels=${encodeURIComponent(p.login)}">${esc(p.name)}</a><span class="v">${val(p)}</span></li>`).join("")
       : `<li class="empty">no duels yet</li>`}</ol></div>`;
     document.getElementById("duelboards").innerHTML =
       board("MOST WINS", [...S].sort((a, b) => b.wins - a.wins || b.net - a.net), (p) => `${p.wins}/${p.duels}`)
-      + board("NET DUEL COINS · INCL. BONUSES", [...S].sort((a, b) => b.net - a.net), (p) => (p.net > 0 ? "+" : "") + p.net.toLocaleString("en-US"))
+      + board("NET COINS + BONUSES", [...S].sort((a, b) => b.net - a.net), (p) => (p.net > 0 ? "+" : "") + p.net.toLocaleString("en-US"))
       + board("BIGGEST STAKES", all.filter((d) => d.winner >= 0 && rankedSide(d, 0) && rankedSide(d, 1)).sort((a, b) => b.stake - a.stake)
-        .map((d) => ({ login: d.logins[d.winner], name: `${d.names[d.winner]} vs ${d.names[1 - d.winner]}`, stake: d.stake })),
+        .map((d) => ({ duel:String(d.at), login: d.logins[d.winner], name: `${d.names[d.winner]} vs ${d.names[1 - d.winner]}`, stake: d.stake })),
         (p) => p.stake.toLocaleString("en-US"))
       + board("BIGGEST DUEL CATCH · PAIR", records.combined.map((d) => ({
         name: `${d.names[0]} + ${d.names[1]}`, total: d.total, duel: d.duel,
@@ -413,17 +566,18 @@
 
     const q = String(who || "").toLowerCase();
     const selected = matchKey ? duelByKey(all, matchKey) : null;
-    const shown = selected ? [selected] : q ? all.filter((d) => d.logins.includes(q)) : all;
+    const shown = selected ? [selected] : matchKey ? [] : q ? all.filter((d) => d.logins.includes(q)) : all;
     const filter = document.getElementById("duelfilter");
-    filter.hidden = !q && !selected;
-    filter.innerHTML = selected ? `selected match: <b>${esc(selected.names[0])} vs ${esc(selected.names[1])}</b> <button>show all</button>`
-      : q ? `only duels of <b>${esc((st[q] || { name: q }).name)}</b> <button>show all</button>` : "";
-    if (q || selected) filter.querySelector("button").onclick = () => { history.replaceState(null, "", location.pathname); renderDuels(); };
+    filter.hidden=!q&&!matchKey;
+    filter.textContent=selected?'Selected match · '+selected.names.join(' vs '):matchKey?'Match outside the available archive':q?'Duels of '+(st[q]?.name||q):'';
+    if(!filter.hidden)filter.insertAdjacentHTML('beforeend',' <a class="match-filter" style="color:var(--acc)" href="?duels">Show all matches</a>');
+    const list=document.getElementById('duellist');
+    list.innerHTML=shown.length||matchKey?'':'<div class="empty">No duels in this period.</div>';
+    let lastDay='',cursor=0;
+    function appendBatch(limit){
+      for(const d of shown.slice(cursor,limit)){
+        cursor++;
 
-    const list = document.getElementById("duellist");
-    list.innerHTML = shown.length ? "" : `<div class="empty">no fishing duels yet — type <b>!duel @nick 300</b> in chat on the fishing scene</div>`;
-    let lastDay = "";
-    for (const d of shown.slice(0, 200)) {
       const day = when(d.at);
       if (day !== lastDay) { list.insertAdjacentHTML("beforeend", `<div class="day">${esc(day)}</div>`); lastDay = day; }
       const card = document.createElement("div");
@@ -434,8 +588,8 @@
         const side = document.createElement("div");
         side.className = "side" + (d.winner === s ? " win" : "");
         const sd = d.sides?.[s];
-        side.innerHTML = `<span class="nm" data-u="${esc(d.logins[s])}" title="${sd ? `Lv ${sd.level} · ${sd.rod} · 🍀${sd.streak} · power ${sd.power}${sd.bait ? " · bait" : ""}` : ""}">`
-          + `${d.winner === s ? "🏆 " : ""}${esc(n)}${sd ? ` <small style="color:var(--dim);font-weight:500">⚔️${sd.power}${sd.bait ? " 🪱" : ""}</small>` : ""}</span>`;
+        side.innerHTML = `<a class="nm match-filter" href="?duels=${encodeURIComponent(d.logins[s])}" title="${sd ? `Lv ${sd.level} · ${sd.rod} · 🍀${sd.streak} · power ${sd.power}${sd.bait ? " · bait" : ""}` : ""}">`
+          + `${d.winner === s ? "🏆 " : ""}${esc(n)}${sd ? ` <small style="color:var(--dim);font-weight:500">⚔️${sd.power}${sd.bait ? " 🪱" : ""}</small>` : ""}</a>`;
         const fish = document.createElement("div");
         fish.className = "fish";
         for (const [index, id] of d.fish[s].entries()) {
@@ -454,89 +608,121 @@
         card.appendChild(side);
       });
       card.insertAdjacentHTML("beforeend", d.winner >= 0
-        ? `<div class="res"><b>${esc(d.names[d.winner])}</b> won ${d.totals[d.winner]} : ${d.totals[1 - d.winner]} and took <b>+${d.stake.toLocaleString("en-US")}</b> from ${esc(d.names[1 - d.winner])}</div>`
+        ? `<div class="res"><b>${esc(d.names[d.winner])}</b> won ${d.totals[d.winner]} : ${d.totals[1 - d.winner]} and took <b>+${d.stake.toLocaleString("en-US")}</b> from ${esc(d.names[1 - d.winner])}${d.bonus?" · bonus +"+d.bonus+" · net +"+(d.stake+d.bonus).toLocaleString("en-US"):""}</div>`
         : `<div class="res">a draw ${d.totals[0]} : ${d.totals[1]} · stakes back</div>`);
       list.appendChild(card);
     }
-    document.querySelectorAll("#duelboards .duel-link[data-duel]").forEach((n) => (n.onclick = (event) => {
-      event.preventDefault();
-      history.replaceState(null, "", "?duel=" + encodeURIComponent(n.dataset.duel));
-      renderDuels("", n.dataset.duel);
-      window.scrollTo({ top: document.getElementById("duellist").offsetTop - 120, behavior: "smooth" });
-    }));
-    document.querySelectorAll("#duels .nm[data-u]").forEach((n) => (n.onclick = () => {
-      history.replaceState(null, "", "?duels=" + encodeURIComponent(n.dataset.u));
-      renderDuels(n.dataset.u);
-      window.scrollTo({ top: document.getElementById("duellist").offsetTop - 120, behavior: "smooth" });
-    }));
-  }
-
-  // ---- one viewer's album ----
-  function openAlbum(name) {
-    const q = String(name || "").trim().toLowerCase().replace(/^@/, "");
-    document.getElementById("who").value = q;
-    const p = D.players.find((x) => x.login === q || x.name.toLowerCase() === q);
-    const mine = document.getElementById("mine");
-    show("album");
-    if (!p) { mine.innerHTML = `<div class="empty">no such fisher yet — write in chat and type !cast</div>`; return; }
-    history.replaceState(null, "", "?u=" + encodeURIComponent(p.login));
-    mine.innerHTML = "";
-    const head = document.createElement("div");
-    head.className = "card me";
-    head.appendChild(anglerCanvas(p.login, p.skin, 5));
-    const amount = (value) => Number.isFinite(value) ? value.toLocaleString("en-US") : "—";
-    const since = D.bonus_tracking_since;
-    const give = p.give;
-    const secrets = streamSecretsForPlayer(D,p);
-    head.insertAdjacentHTML("beforeend", `<div class="stats"><h3>${esc(p.name)}</h3>
-      <div class="stat"><span>kinds caught</span><b>${kinds(p)}/${albumSize()}</b></div>
-      <div class="stat"><span>casts</span><b>${p.casts}</b></div>
-      <div class="stat"><span>secrets solved</span><b>${secrets.length}</b></div>
-      <div class="stat"><span>🍀 streak · luck</span><b>${p.streak || 0} · +${Math.min(p.streak || 0, 10) * 5}%</b></div>
-      <div class="stat"><span>⭐ level</span><b>${p.level || 1}</b></div>
-      <div class="stat"><span>🎣 rod</span><b>${esc((p.rod || "stick").replace(/^./, (c) => c.toUpperCase()))}</b></div>
-      <div class="stat"><span>⚔️ duel power</span><b>${p.power || 0}</b></div>
-      <div class="stat"><span>best streak</span><b>${p.best_streak || 0}</b></div>
-      <div class="stat"><span>fishing score</span><b>${amount(p.fishing_score ?? p.total)}</b></div>
-      <div class="stat"><span>wallet · !coins</span><b>${amount(p.coins)}</b></div>
-      <div class="stat"><span>spent on rods</span><b>${amount(p.rod_spent)}</b></div>
-      ${since ? `<div class="stat"><span>first-message bonuses</span><b>${amount((p.wallet_bonuses?.first_message ?? 0) + (p.wallet_bonuses?.legacy_first_message ?? 0))}</b></div>
-      <div class="stat"><span>Payday bonuses</span><b>${amount(p.wallet_bonuses?.payday ?? 0)}</b></div>
-      <p class="stats-note">Welcome bonuses include amounts recovered from older snapshots. Payday tracked since ${new Date(since * 1000).toLocaleDateString("en-GB", { timeZone: "Asia/Yekaterinburg" })}.</p>` : ""}
-      ${give?.reconciliation ? `<div class="stat"><span>Give · legacy wallet adjustment</span><b>${amount(give.reconciliation.wallet)}</b></div>
-      <div class="stat"><span>Give · legacy fishing adjustment</span><b>${amount(give.reconciliation.fishing)}</b></div>` : ""}
-      ${give?.chat_count ? `<div class="stat"><span>!give in chat · wallet</span><b>${amount(give.chat_wallet)}</b></div>
-      <div class="stat"><span>!give in chat · fishing score</span><b>${amount(give.chat_fishing)}</b></div>` : ""}</div>`);
-    mine.appendChild(head);
-    mine.insertAdjacentHTML("beforeend", `<h2>STREAM SECRETS · ${secrets.length} SOLVED</h2>`);
-    const secretGrid=document.createElement('div');
-    secretGrid.id='player-secrets';secretGrid.className='legends';
-    for(const secret of secrets)secretGrid.appendChild(streamSecretCard(secret));
-    if(!secrets.length){const empty=document.createElement('div');empty.className='empty';empty.textContent='No secrets solved yet';secretGrid.appendChild(empty);}
-    mine.appendChild(secretGrid);
-    mine.insertAdjacentHTML("beforeend", "<h2>ALBUM</h2>");
-    const grid = document.createElement("div");
-    grid.className = "grid";
-    for (const f of D.fish) {
-      if (f.id === "christmas_present") continue;
-      const n = p.catch[f.id];
-      if (f.tier === "unique" && !n) continue;
-      grid.appendChild(n ? kindCard(f, f.name, f.price + " coins", n) : kindCard(f, "", "not caught yet"));
+      if(cursor<shown.length){
+        const more=document.createElement('button');more.className='more';
+        more.textContent='Show more matches · '+cursor+' / '+shown.length;
+        more.onclick=()=>{more.remove();duelLimit=cursor+25;appendBatch(duelLimit)};
+        list.append(more);
+      }
     }
-    mine.appendChild(grid);
+    appendBatch(duelLimit);
   }
-  document.getElementById("go").onclick = () => openAlbum(document.getElementById("who").value);
-  document.getElementById("who").onkeydown = (e) => { if (e.key === "Enter") openAlbum(e.target.value); };
+  function openAlbum(name) {
+    const q=String(name).trim().toLowerCase().replace(/^@/,'');
+    currentAlbum=q;
+    const who=document.getElementById('who'),mine=document.getElementById('mine');
+    const same=mine.dataset.login===q,expanded=same&&mine.querySelector('.ledger')?.open;
+    if(document.activeElement!==who||!same)who.value=q;
+    mine.dataset.login=q;
+    const p=D.players.find(x=>x.login===q||x.name.toLowerCase()===q);
+    if(!q||!p){
+      mine.innerHTML='<div class="empty">'+(!q?'Enter a Twitch name or choose a player on the leaderboards.':'This player is not in the loaded snapshot. Check the name or try again after the next update.')+'</div>';return;
+    }
+    const number=n=>Number.isFinite(n)?n.toLocaleString('en-US'):'—';
+    const rank=rankedFishers.indexOf(p)+1, secrets=streamSecretsForPlayer(D,p);
+    const trophies=D.fish.filter(f=>f.tier==='unique'&&p.catch?.[f.id]).sort((a,b)=>(D.legends[b.id]?.at||0)-(D.legends[a.id]?.at||0));
+    const stat=(key,value)=>`<div class="stat"><span>${esc(key)}</span><b>${esc(value)}</b></div>`;
+    const extras=[stat('Casts',number(p.casts)),stat('Duel power',p.power||0),stat('Best streak',p.best_streak||0),stat('Spent on rods',number(p.rod_spent))];
+    const g=p.give,b=p.wallet_bonuses;
+    if(D.bonus_tracking_since)extras.push(stat('Welcome bonuses',number((b?.first_message||0)+(b?.legacy_first_message||0))),stat('Payday bonuses',number(b?.payday||0)));
+    if(g?.reconciliation)extras.push(stat('Legacy wallet adjustment',number(g.reconciliation.wallet)),stat('Legacy score adjustment',number(g.reconciliation.fishing)));
+    if(g?.chat_count)extras.push(stat('Chat gifts · wallet',number(g.chat_wallet)),stat('Chat gifts · score',number(g.chat_fishing)));
+    const link=(id,text,count,color)=>`<a href="#${id}" style="--tone:${color}">${text} <b>${count}</b></a>`;
+    mine.innerHTML=`<div class="card me">
+      <div class="identity"><div><h3>${esc(p.name)}</h3><p>${rank?'#'+rank+' in Best Fishers':'Unranked'} &nbsp;·&nbsp; Level ${p.level||1} &nbsp;·&nbsp; ${number(p.casts)} casts</p></div></div>
+      <div class="album-links">${link('my-fish','Album',kinds(p)+'/'+albumSize(),'#9acfff')}${link('my-gold','Legends',trophies.length,'var(--gold)')}${link('my-secrets','Secrets',secrets.length,'#55d6a0')}</div>
+      <div class="stats">${stat('Fishing score',number(p.fishing_score??p.total))}${stat('Wallet · !coins',number(p.coins))}${stat('Rod',(p.rod||'stick').replace(/^./,c=>c.toUpperCase()))}${stat('Streak · luck',(p.streak||0)+' · +'+Math.min(p.streak||0,10)*5+'%')}</div>
+      <details class="ledger" ${expanded?'open':''}><summary>Detailed statistics</summary>
+      <p>Fishing score determines your rank. Buying a rod keeps your score and reduces your wallet. Your wallet shows what you can spend, including coins from other games.</p>
+      <div class="stats">${extras.join('')}</div>
+      ${D.bonus_tracking_since?'<p>Welcome bonuses include older records. Payday tracking began '+when(D.bonus_tracking_since)+'.</p>':''}</details>
+    </div>
+    <h2 id="my-gold" style="color:var(--gold)">LEGENDS · ${trophies.length}</h2><div id="player-legends" class="legends"></div>
+    <h2 id="my-secrets" class="secrets-title">STREAM SECRETS · ${secrets.length} SOLVED</h2><div id="player-secrets" class="legends"></div>
+    <h2 id="my-fish">ALBUM · ${kinds(p)}/${albumSize()}</h2><p class="archive-note">Base values per catch. Legends and stream secrets have their own collections.</p><div class="grid"></div>`;
+    mine.querySelector('.identity').prepend(anglerCanvas(p.login,p.skin,5));
+    const gold=mine.querySelector('#player-legends'),sec=mine.querySelector('#player-secrets');
+    for(const f of trophies){
+      const own=D.legends[f.id];
+      gold.append(trophy(f,own?.by?.toLowerCase()===p.name.toLowerCase()?own:{by:p.name,login:p.login}));
+    }
+    if(!trophies.length)gold.innerHTML='<div class="empty">No legends caught yet.</div>';
+    for(const secret of secrets)sec.append(streamSecretCard(secret));
+    if(!secrets.length)sec.innerHTML='<div class="empty">No secrets solved yet.</div>';
+    const grid=mine.querySelector('.grid');
+    for(const f of D.fish.filter(albumKind)){
+      const n=p.catch?.[f.id],shiny=p.shimmer?.[f.id]||0;
+      const card=n?kindCard(f,f.name,label(f),n):kindCard(f,'','not caught yet');
+      if(n&&shiny)card.insertAdjacentHTML('beforeend',`<div class="tag">✦ Shimmer ×${Number(shiny)}</div>`);
+      grid.appendChild(card);
+    }
+  }
+  const who=document.getElementById('who'),go=document.getElementById('go');
+  go.onclick=()=>{if(D)visit('?u='+encodeURIComponent(who.value.trim().replace(/^@/,'').toLowerCase()))};
+  who.onkeydown=e=>{if(e.key==='Enter')go.click()};
+  const DATA_URL='https://raw.githubusercontent.com/langvaen/langvaen.github.io/data/data.json';
+  const cacheKey='fishing.public.v3',notice=document.getElementById('notice');
+  function valid(d){
+    return d&&Number.isFinite(d.updated)&&Array.isArray(d.players)&&Array.isArray(d.fish)&&d.fish.length&&d.legends&&d.firsts&&
+      Array.isArray(d.not_in_fish_top)&&Array.isArray(d.not_in_rich_top)&&Array.isArray(d.revealed_secrets)&&Number.isInteger(d.secret_count);
+  }
+  function status(text){
+    notice.hidden=!text;notice.textContent=text;
+    if(text){const retry=document.createElement('button');retry.textContent='Retry';retry.onclick=()=>reload();notice.append(retry)}
+    go.disabled=!D;who.disabled=!D;
+  }
+  function accept(d){
+    if(!valid(d)||D&&d.updated<D.updated)return false;
+    if(!D||d.updated>D.updated){
+      const prev=D;D=d;
+      try{render(!!prev)}catch(error){D=prev;if(prev)render(true);throw error}
+    }
+    return true;
+  }
+  async function snapshot(url){
+    const c=new AbortController(),t=setTimeout(()=>c.abort(),10000);
+    try{
+      const r=await fetch(url+'?t='+Date.now(),{signal:c.signal,cache:'no-store'});
+      if(!r.ok)throw Error('Unavailable');
+      return await r.json();
+    }finally{clearTimeout(t)}
+  }
+  let loading=false;
+  async function reload(){
+    if(loading)return;
+    loading=true;
+    try{
+      for(const src of [DATA_URL,'data.json']){
+        try{
+          const d=await snapshot(src);
+          if(!accept(d))continue;
+          try{localStorage.setItem(cacheKey,JSON.stringify(d))}catch{}
+          status(src===DATA_URL?'':'Backup snapshot · live data unavailable.');return;
+        }catch{}
+      }
+      if(!D)document.getElementById('updated').textContent='Waiting for fishing data';
+      status(D?'Showing the last available snapshot.':'Unable to load player data.');
+    }finally{loading=false}
+  }
+  route();status('');
+  try{const d=JSON.parse(localStorage.getItem(cacheKey));if(accept(d))status('Checking for updates…')}catch{}
+  reload();setInterval(reload,60000);
+  window.addEventListener('online',reload);
 
-  // the data lives on its own branch (no site rebuild for each upload): straight from raw.githubusercontent.com,
-  // the copy next to the page if that fails
-  const DATA_URL = "https://raw.githubusercontent.com/langvaen/langvaen.github.io/data/data.json";
-  const getData = () => fetch(DATA_URL + "?t=" + Date.now()).then((r) => { if (!r.ok) throw new Error(); return r.json(); })
-    .catch(() => fetch("data.json?t=" + Date.now()).then((r) => r.json()));
-  getData().then((d) => { D = d; render(); })
-    .catch(() => (document.getElementById("updated").textContent = "no data yet — it appears after the first stream with fishing"));
-  // the page picks up new data by itself (the stream uploads it right after duels and big catches)
-  setInterval(() => getData().then((d) => { if (D && d.updated !== D.updated) { D = d; render(true); } }).catch(() => {}), 60000);
 </script>
 </body>
 </html>
