@@ -373,7 +373,7 @@ function catchTimes(fish, waiting) {
   if (isShimmer(fish)) return { cast: 900, spin: 3500, hold: tier === "pink" ? 7000 : 4300 };
   return waiting >= 2 ? { cast: 400, spin: 1800, hold: 800 } : { cast: 900, spin: 3500, hold: 1800 };
 }
-const priceColor = (f) => f.collection === "stream_secret" ? "#55d6a0" : RARITY[tierOf(f)];
+const priceColor = (f) => f.collection === "stream_secret" ? (f.secret_color || "#55d6a0") : RARITY[tierOf(f)];
 // "2–5", "300", and for gold "500–?" (nobody knows how much the dearest one is worth)
 function tierRange(tier) {
   const p = (window.FISH || []).filter((f) => tierOf(f) === tier).map((f) => f.price);
