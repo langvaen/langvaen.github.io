@@ -366,6 +366,21 @@ function secretAlertHold(secret) {
   const music=Number(secret?.secret_audio_ms);
   return Math.max(base,Number.isFinite(music)&&music>0?Math.min(music,30000)+5000:0);
 }
+// Shared by the pond, fullscreen alerts and duels. Even an invisible
+// event must take its slot in all three timelines.
+const isFishingRoll = (e) => ["catch", "fishduel", "secret_catch", "secret_test"].includes(e.type);
+
+async function fetchFishingFeed(url, cursor) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 4000);
+  try {
+    const response = await fetch(url + "&since=" + (cursor ?? "init"),
+      { cache: "no-store", signal: controller.signal });
+    if (!response.ok) throw new Error("Fishing feed unavailable");
+    return await response.json();
+  } finally { clearTimeout(timer); }
+}
+
 function playTimes(e, waiting) {
   if(e.secret)return {cast:900,spin:3500,hold:secretAlertHold(e.secret)};
   if(e.gift && e.gift_reward)return {cast:900,spin:3500,hold:GIFT_WHEEL_MS+giftRewardHold(e)+300};
