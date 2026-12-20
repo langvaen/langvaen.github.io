@@ -361,7 +361,11 @@ function duelTimes(e) {
 const GIFT_WHEEL_MS = 11100;
 const CATCH_ALERT_HOLD = { gold: 15000, red: 10000, pink: 7000 };
 function giftRewardHold(e) { const tier=tierOf(e.gift_reward);return tier==='gold'?CATCH_ALERT_HOLD.gold:tier==='red'?CATCH_ALERT_HOLD.red:bigCatchAlert(e.gift_reward)?CATCH_ALERT_HOLD.pink:4300; }
-function secretAlertHold(secret) { return ({secret:13000,hidden:15000,deep:17000})[secret?.secret_level] || 13000; }
+function secretAlertHold(secret) {
+  const base=({secret:13000,hidden:15000,deep:17000})[secret?.secret_level]||13000;
+  const music=Number(secret?.secret_audio_ms);
+  return Math.max(base,Number.isFinite(music)&&music>0?Math.min(music,30000)+5000:0);
+}
 function playTimes(e, waiting) {
   if(e.secret)return {cast:900,spin:3500,hold:secretAlertHold(e.secret)};
   if(e.gift && e.gift_reward)return {cast:900,spin:3500,hold:GIFT_WHEEL_MS+giftRewardHold(e)+300};
