@@ -1,3 +1,25 @@
+// Compact collections: three latest discoveries; the complete grid stays collapsed.
+window.updateCollectionPreview = function(kind) {
+  const gallery=document.getElementById(kind),preview=document.getElementById(kind+'-preview');
+  const details=document.getElementById(kind+'-details'),count=document.getElementById(kind+'-count');
+  if(!gallery||!preview||!details||!count)return;
+  const cards=[...gallery.children];
+  const opened=cards.filter(card=>card.classList.contains('caught')||card.classList.contains('discovered'))
+    .sort((a,b)=>Number(b.dataset.caughtAt||0)-Number(a.dataset.caughtAt||0));
+  count.textContent=opened.length+' / '+cards.length+' discovered';
+  preview.replaceChildren();
+  for(const card of opened.slice(0,3)){
+    const clone=card.cloneNode(true),src=[...card.querySelectorAll('canvas')],dst=[...clone.querySelectorAll('canvas')];
+    src.forEach((canvas,i)=>dst[i].getContext('2d').drawImage(canvas,0,0));
+    preview.append(clone);
+  }
+  if(!opened.length){const empty=document.createElement('span');empty.className='collection-empty';empty.textContent='No discoveries yet';preview.append(empty);}
+  const sync=()=>{preview.hidden=details.open;};
+  details.ontoggle=sync;sync();
+  const summary=details.querySelector('summary');summary.textContent=details.open?'Hide collection':'Show collection';
+  details.ontoggle=()=>{sync();summary.textContent=details.open?'Hide collection':'Show collection';};
+};
+
 // Only already-discovered public entries may contain names or artwork.
 // Unopened secrets have no public identifiers, names, silhouettes or code phrases.
 window.renderStreamSecrets = function(data) {
@@ -10,6 +32,7 @@ window.renderStreamSecrets = function(data) {
     const revealed = entries[i];
     const card = document.createElement('div');
     card.className = 'card secret-card' + (revealed ? ' discovered' : '');
+    if(revealed)card.dataset.caughtAt=revealed.at||0;
     const art = document.createElement('div');
     art.className = 'art';
     if (revealed) {
@@ -47,6 +70,7 @@ window.renderStreamSecrets = function(data) {
     }
     gallery.appendChild(card);
   }
+  updateCollectionPreview('stream-secrets');
 };
 
 // Only entries already disclosed by the server can become history rows.
