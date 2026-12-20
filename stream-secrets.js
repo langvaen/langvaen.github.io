@@ -37,7 +37,20 @@ window.renderStreamSecrets = function(data) {
       const price=document.createElement('div');price.className='secret-price';
       price.textContent=Number(revealed.price||0).toLocaleString('en-US')+' coins';
       card.append(level,price);
+      if (revealed.command) {
+        const command=document.createElement('code');command.className='secret-command';
+        command.textContent=revealed.command;command.title='Command used for this catch';
+        card.append(command);
+      }
     }
     gallery.appendChild(card);
   }
+};
+
+// Only entries already disclosed by the server can become history rows.
+window.streamSecretHistory = function(data) {
+  return (Array.isArray(data?.revealed_secrets) ? data.revealed_secrets : []).map(s => ({
+    fish:s.id,name:s.by,at:s.at,command:s.command||'',
+    secret:{...s,collection:'stream_secret',rarity:'white',tier:'',colors:[s.secret_color,s.secret_color,s.secret_color]}
+  }));
 };
