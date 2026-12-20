@@ -63,6 +63,14 @@
   .secret-card .secret-command { margin:2px 0 6px; font-size:9px; line-height:1.4; color:var(--dim); }
   .rare .rare-copy { min-width:0; flex:1; overflow-wrap:anywhere; }
   .rare .secret-command { font-size:12px; color:var(--c); }
+  /* The collapsed secret row matches the compact Legends cards. */
+  .collection-preview > .secret-card { height:80px; min-height:80px; }
+  .collection-preview .secret-card .art { height:36px; }
+  .collection-preview .secret-card .art canvas { width:32px; height:32px; max-width:100%; object-fit:contain; }
+  .collection-preview .secret-card .secret-name,
+  .collection-preview .secret-card .secret-command,
+  .collection-preview .secret-card .secret-level { display:none; }
+  .collection-preview .secret-card .secret-owner { margin-top:3px; font-size:11px; line-height:14px; display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; overflow:hidden; }
   .secrets-note { color: var(--dim); font-size: 12px; margin: -4px 0 12px; }
   .boards { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
   .board h3 { margin: 0 0 10px; font-family: "Press Start 2P", monospace; font-size: 10px; color: var(--acc); font-weight: 400; }
