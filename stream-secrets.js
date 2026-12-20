@@ -92,3 +92,30 @@ window.streamSecretHistory = function(data) {
     secret:{...s,collection:'stream_secret',rarity:'white',tier:'',colors:[s.secret_color,s.secret_color,s.secret_color]}
   }));
 };
+
+// All-time secret rewards use the stored payment on each disclosed catch.
+// Current catalog prices, wallet balances and ordinary fishing totals are irrelevant.
+window.streamSecretLeaderboards = function(data) {
+  const players=new Map();
+  for(const p of (Array.isArray(data?.players)?data.players:[])) {
+    for(const key of [p.login,p.name])if(key)players.set(String(key).trim().toLowerCase(),p);
+  }
+  const totals=new Map(),seen=new Set();
+  for(const secret of (Array.isArray(data?.revealed_secrets)?data.revealed_secrets:[])) {
+    if(!secret?.id||!secret.by||seen.has(secret.id))continue;
+    seen.add(secret.id);
+    const owner=String(secret.login||secret.by).trim().toLowerCase();
+    if(!owner)continue;
+    const player=players.get(owner),login=String(player?.login||owner).toLowerCase();
+    let row=totals.get(login);
+    if(!row){row={login,name:player?.name||secret.by,secret_coins:0,secret_count:0};totals.set(login,row);}
+    row.secret_count++;
+    const paid=Number(secret.price);
+    if(Number.isSafeInteger(paid)&&paid>=0)row.secret_coins+=paid;
+  }
+  const rows=[...totals.values()],tie=(a,b)=>a.login.localeCompare(b.login);
+  return {
+    coins:[...rows].sort((a,b)=>b.secret_coins-a.secret_coins||b.secret_count-a.secret_count||tie(a,b)),
+    solved:[...rows].sort((a,b)=>b.secret_count-a.secret_count||b.secret_coins-a.secret_coins||tie(a,b))
+  };
+};
