@@ -44,43 +44,7 @@ window.renderStreamSecrets = function(data) {
   const count = Math.max(Number.isInteger(data?.secret_count) ? data.secret_count : 8, entries.length);
   for (let i=0; i<count; i++) {
     const revealed = entries[i];
-    const card = document.createElement('div');
-    card.className = 'card secret-card' + (revealed ? ' discovered' : '');
-    if(revealed)card.dataset.caughtAt=revealed.at||0;
-    const art = document.createElement('div');
-    art.className = 'art';
-    if (revealed) {
-      const color=/^#[0-9a-f]{6}$/i.test(revealed.secret_color||'')?revealed.secret_color:'#55d6a0';
-      card.style.setProperty('--secret-color',color);
-    }
-    if (revealed?.rows && revealed?.pal) {
-      art.appendChild(spriteCanvas(revealed.rows, revealed.pal, 2));
-    } else {
-      art.textContent = '?';
-      art.style.cssText = 'height:96px;color:#55d6a0;font:24px "Press Start 2P",monospace';
-    }
-    const name = document.createElement('div');
-    name.className = 'secret-name';
-    name.textContent = revealed?.name || '???';
-    const by = document.createElement('div');
-    by.className = 'secret-owner';
-    by.textContent = revealed?.by || 'Not discovered';
-    card.title = revealed ? revealed.name + ' · discovered by ' + revealed.by : 'Unopened secret';
-    card.setAttribute('aria-label',card.title);
-    card.append(art,name);
-    if (revealed?.command) {
-      const command=document.createElement('code');command.className='secret-command';
-      command.textContent=revealed.command;command.title='Command used for this catch';
-      card.append(command);
-    }
-    card.append(by);
-    if (revealed) {
-      const level=document.createElement('div');level.className='secret-level';
-      level.textContent=revealed.secret_label||'Secret';
-      card.append(level);
-
-    }
-    gallery.appendChild(card);
+    gallery.appendChild(streamSecretCard(revealed));
   }
   updateCollectionPreview('stream-secrets');
 };
@@ -118,4 +82,56 @@ window.streamSecretLeaderboards = function(data) {
     coins:[...rows].sort((a,b)=>b.secret_coins-a.secret_coins||b.secret_count-a.secret_count||tie(a,b)),
     solved:[...rows].sort((a,b)=>b.secret_count-a.secret_count||b.secret_coins-a.secret_coins||tie(a,b))
   };
+};
+
+window.streamSecretCard = function(revealed) {
+    const card = document.createElement('div');
+    card.className = 'card secret-card' + (revealed ? ' discovered' : '');
+    if(revealed)card.dataset.caughtAt=revealed.at||0;
+    const art = document.createElement('div');
+    art.className = 'art';
+    if (revealed) {
+      const color=/^#[0-9a-f]{6}$/i.test(revealed.secret_color||'')?revealed.secret_color:'#55d6a0';
+      card.style.setProperty('--secret-color',color);
+    }
+    if (revealed?.rows && revealed?.pal) {
+      art.appendChild(spriteCanvas(revealed.rows, revealed.pal, 2));
+    } else {
+      art.textContent = '?';
+      art.style.cssText = 'height:96px;color:#55d6a0;font:24px "Press Start 2P",monospace';
+    }
+    const name = document.createElement('div');
+    name.className = 'secret-name';
+    name.textContent = revealed?.name || '???';
+    const by = document.createElement('div');
+    by.className = 'secret-owner';
+    by.textContent = revealed?.by || 'Not discovered';
+    card.title = revealed ? revealed.name + ' · discovered by ' + revealed.by : 'Unopened secret';
+    card.setAttribute('aria-label',card.title);
+    card.append(art,name);
+    if (revealed?.command) {
+      const command=document.createElement('code');command.className='secret-command';
+      command.textContent=revealed.command;command.title='Command used for this catch';
+      card.append(command);
+    }
+    card.append(by);
+    if (revealed) {
+      const level=document.createElement('div');level.className='secret-level';
+      level.textContent=revealed.secret_label||'Secret';
+      card.append(level);
+
+    }
+    return card;
+};
+
+// Match only disclosed catches belonging to this player; never show unowned slots.
+window.streamSecretsForPlayer = function(data,player) {
+  const keys=new Set([player?.login,player?.name].filter(Boolean).map(s=>String(s).trim().toLowerCase()));
+  const seen=new Set();
+  return (Array.isArray(data?.revealed_secrets)?data.revealed_secrets:[]).filter(s=>{
+    if(!s?.id||!s.by||seen.has(s.id))return false;
+    const owner=String(s.login||s.by).trim().toLowerCase();
+    if(!keys.has(owner))return false;
+    seen.add(s.id);return true;
+  }).sort((a,b)=>Number(b.at||0)-Number(a.at||0));
 };
