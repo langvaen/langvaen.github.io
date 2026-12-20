@@ -215,7 +215,7 @@
   Duels: rod + level + streak = Duel Power, the duel screen shows the real odds first. Updates every few minutes during the stream.</footer>
 <script src="fish-sprites.js"></script>
 <script src="duel-leaderboards.js?v=2"></script>
-<script src="stream-secrets.js?v=9-secret-leaderboards"></script>
+<script src="stream-secrets.js?v=10-player-secret-albums"></script>
 <script>
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
   const when = (t) => (t ? new Date(t * 1000).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" }) : "long ago");
@@ -465,9 +465,11 @@
     const amount = (value) => Number.isFinite(value) ? value.toLocaleString("en-US") : "—";
     const since = D.bonus_tracking_since;
     const give = p.give;
+    const secrets = streamSecretsForPlayer(D,p);
     head.insertAdjacentHTML("beforeend", `<div class="stats"><h3>${esc(p.name)}</h3>
       <div class="stat"><span>kinds caught</span><b>${Object.keys(p.catch).length}/${D.fish.length}</b></div>
       <div class="stat"><span>casts</span><b>${p.casts}</b></div>
+      <div class="stat"><span>secrets solved</span><b>${secrets.length}</b></div>
       <div class="stat"><span>🍀 streak · luck</span><b>${p.streak || 0} · +${Math.min(p.streak || 0, 10) * 5}%</b></div>
       <div class="stat"><span>⭐ level</span><b>${p.level || 1}</b></div>
       <div class="stat"><span>🎣 rod · ⚔️ power</span><b>${esc((p.rod || "stick").replace(/^./, (c) => c.toUpperCase()))} · ${p.power || 0}</b></div>
@@ -483,6 +485,12 @@
       ${give?.chat_count ? `<div class="stat"><span>!give in chat · wallet</span><b>${amount(give.chat_wallet)}</b></div>
       <div class="stat"><span>!give in chat · fishing score</span><b>${amount(give.chat_fishing)}</b></div>` : ""}</div>`);
     mine.appendChild(head);
+    mine.insertAdjacentHTML("beforeend", `<h2>STREAM SECRETS · ${secrets.length} SOLVED</h2>`);
+    const secretGrid=document.createElement('div');
+    secretGrid.id='player-secrets';secretGrid.className='legends';
+    for(const secret of secrets)secretGrid.appendChild(streamSecretCard(secret));
+    if(!secrets.length){const empty=document.createElement('div');empty.className='empty';empty.textContent='No secrets solved yet';secretGrid.appendChild(empty);}
+    mine.appendChild(secretGrid);
     mine.insertAdjacentHTML("beforeend", "<h2>ALBUM</h2>");
     const grid = document.createElement("div");
     grid.className = "grid";
