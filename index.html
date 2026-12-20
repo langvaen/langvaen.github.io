@@ -45,9 +45,11 @@
   .collection summary { width:fit-content; cursor:pointer; padding:6px 10px; border:1px solid var(--line); color:var(--dim); font-size:12px; user-select:none; }
   .collection summary:hover, .collection summary:focus-visible { color:var(--text); border-color:var(--collection-color); }
   .collection details[open] summary { margin-bottom:12px; }
+  .collection-preview { display:grid; grid-template-columns:repeat(var(--preview-columns,1),minmax(0,1fr)); gap:6px; }
+  .collection-preview > .card { width:100%; min-width:0; }
   .collection-empty { color:var(--dim); font-size:12px; }
   .legend-unknown { height:40px; display:flex; align-items:center; justify-content:center; color:var(--gold); font:20px "Press Start 2P",monospace; }
-  @media(max-width:480px) { .collection { padding:12px; } .collection-preview .card { width:calc((100% - 12px)/3); min-width:0; } .collection-preview .secret-name { font-size:10px; } }
+  @media(max-width:480px) { .collection { padding:12px; } .collection-preview .secret-name { font-size:10px; } }
   .secrets-title { color: #55d6a0; }
   .secret-card { width: 112px; min-height: 104px; padding: 6px; text-align: center; border-color: #3d695b; border-bottom: 3px solid #55d6a0; }
   .secret-card .art { height: 40px; display: flex; align-items: center; justify-content: center; }
@@ -214,7 +216,7 @@
   Duels: rod + level + streak = Duel Power, the duel screen shows the real odds first. Updates every few minutes during the stream.</footer>
 <script src="fish-sprites.js"></script>
 <script src="duel-leaderboards.js?v=2"></script>
-<script src="stream-secrets.js?v=6-compact-collections"></script>
+<script src="stream-secrets.js?v=7-full-row"></script>
 <script>
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
   const when = (t) => (t ? new Date(t * 1000).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" }) : "long ago");
