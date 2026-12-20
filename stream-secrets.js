@@ -12,6 +12,10 @@ window.renderStreamSecrets = function(data) {
     card.className = 'card secret-card' + (revealed ? ' discovered' : '');
     const art = document.createElement('div');
     art.className = 'art';
+    if (revealed) {
+      const color=/^#[0-9a-f]{6}$/i.test(revealed.secret_color||'')?revealed.secret_color:'#55d6a0';
+      card.style.setProperty('--secret-color',color);
+    }
     if (revealed?.rows && revealed?.pal) {
       art.appendChild(spriteCanvas(revealed.rows, revealed.pal, 1));
     } else {
@@ -27,6 +31,13 @@ window.renderStreamSecrets = function(data) {
     card.title = revealed ? revealed.name + ' · discovered by ' + revealed.by : 'Unopened secret';
     card.setAttribute('aria-label',card.title);
     card.append(art,name,by);
+    if (revealed) {
+      const level=document.createElement('div');level.className='secret-level';
+      level.textContent=revealed.secret_label||'Secret';
+      const price=document.createElement('div');price.className='secret-price';
+      price.textContent=Number(revealed.price||0).toLocaleString('en-US')+' coins';
+      card.append(level,price);
+    }
     gallery.appendChild(card);
   }
 };
