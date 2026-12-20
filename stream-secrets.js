@@ -1,4 +1,4 @@
-// Compact collections: three latest discoveries; the complete grid stays collapsed.
+// Compact collections: one full responsive row; the complete grid stays collapsed.
 window.updateCollectionPreview = function(kind) {
   const gallery=document.getElementById(kind),preview=document.getElementById(kind+'-preview');
   const details=document.getElementById(kind+'-details'),count=document.getElementById(kind+'-count');
@@ -7,8 +7,14 @@ window.updateCollectionPreview = function(kind) {
   const opened=cards.filter(card=>card.classList.contains('caught')||card.classList.contains('discovered'))
     .sort((a,b)=>Number(b.dataset.caughtAt||0)-Number(a.dataset.caughtAt||0));
   count.textContent=opened.length+' / '+cards.length+' discovered';
+  const container=details.parentElement,style=getComputedStyle(container);
+  const width=preview.clientWidth||container.clientWidth-parseFloat(style.paddingLeft)-parseFloat(style.paddingRight);
+  const minWidth=matchMedia('(max-width:480px)').matches?88:112;
+  const capacity=Math.max(1,Math.floor((width+6)/(minWidth+6)));
+  preview.dataset.capacity=capacity;
+  preview.style.setProperty('--preview-columns',Math.max(1,Math.min(capacity,opened.length)));
   preview.replaceChildren();
-  for(const card of opened.slice(0,3)){
+  for(const card of opened.slice(0,capacity)){
     const clone=card.cloneNode(true),src=[...card.querySelectorAll('canvas')],dst=[...clone.querySelectorAll('canvas')];
     src.forEach((canvas,i)=>dst[i].getContext('2d').drawImage(canvas,0,0));
     preview.append(clone);
@@ -18,6 +24,14 @@ window.updateCollectionPreview = function(kind) {
   details.ontoggle=sync;sync();
   const summary=details.querySelector('summary');summary.textContent=details.open?'Hide collection':'Show collection';
   details.ontoggle=()=>{sync();summary.textContent=details.open?'Hide collection':'Show collection';};
+  if(!preview._collectionObserver){
+    let lastWidth=width;
+    preview._collectionObserver=new ResizeObserver(entries=>{
+      const current=entries[0].contentRect.width;
+      if(current>0&&Math.abs(current-lastWidth)>1){lastWidth=current;updateCollectionPreview(kind);}
+    });
+    preview._collectionObserver.observe(container);
+  }
 };
 
 // Only already-discovered public entries may contain names or artwork.
