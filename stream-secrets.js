@@ -6,7 +6,7 @@ window.updateCollectionPreview = function(kind) {
   const cards=[...gallery.children];
   const opened=cards.filter(card=>card.classList.contains('caught')||card.classList.contains('discovered'))
     .sort((a,b)=>Number(b.dataset.caughtAt||0)-Number(a.dataset.caughtAt||0));
-  count.textContent=opened.length+' / '+cards.length+' discovered';
+  count.textContent=opened.length+' / '+(gallery.dataset.total||cards.length)+' discovered';
   const container=details.parentElement,style=getComputedStyle(container);
   const width=preview.clientWidth||container.clientWidth-parseFloat(style.paddingLeft)-parseFloat(style.paddingRight);
   const minWidth=matchMedia('(max-width:480px)').matches?88:112;
@@ -21,7 +21,7 @@ window.updateCollectionPreview = function(kind) {
   }
   if(!opened.length){const empty=document.createElement('span');empty.className='collection-empty';empty.textContent='No discoveries yet';preview.append(empty);}
   const sync=()=>{preview.hidden=details.open;};
-  details.ontoggle=sync;sync();
+  sync();
   const summary=details.querySelector('summary');summary.textContent=details.open?'Hide collection':'Show collection';
   details.ontoggle=()=>{sync();summary.textContent=details.open?'Hide collection':'Show collection';};
   if(!preview._collectionObserver){
@@ -41,12 +41,10 @@ window.renderStreamSecrets = function(data) {
   if (!gallery) return;
   gallery.replaceChildren();
   const entries = Array.isArray(data?.revealed_secrets) ? data.revealed_secrets : [];
-  const count = Math.max(Number.isInteger(data?.secret_count) ? data.secret_count : 8, entries.length);
-  for (let i=0; i<count; i++) {
-    const revealed = entries[i];
-    gallery.appendChild(streamSecretCard(revealed));
-  }
-  updateCollectionPreview('stream-secrets');
+  const count=Math.max(data.secret_count||0,entries.length);
+  for(const entry of [...entries].sort((a,b)=>b.at-a.at))gallery.append(streamSecretCard(entry));
+  if(typeof locked==='function')locked('stream-secrets',count);
+  else updateCollectionPreview('stream-secrets');
 };
 
 // Only entries already disclosed by the server can become history rows.
@@ -87,7 +85,7 @@ window.streamSecretLeaderboards = function(data) {
 window.streamSecretCard = function(revealed) {
     const card = document.createElement('div');
     card.className = 'card secret-card' + (revealed ? ' discovered' : '');
-    if(revealed)card.dataset.caughtAt=revealed.at||0;
+    if(revealed){card.dataset.caughtAt=revealed.at||0;card.dataset.art=revealed.id}
     const art = document.createElement('div');
     art.className = 'art';
     if (revealed) {
@@ -103,8 +101,9 @@ window.streamSecretCard = function(revealed) {
     const name = document.createElement('div');
     name.className = 'secret-name';
     name.textContent = revealed?.name || '???';
-    const by = document.createElement('div');
-    by.className = 'secret-owner';
+    const by = document.createElement(revealed?'a':'div');
+    if(revealed)by.href='?u='+encodeURIComponent(revealed.login||revealed.by.toLowerCase());
+    by.className = 'secret-owner user';
     by.textContent = revealed?.by || 'Not discovered';
     card.title = revealed ? revealed.name + ' · discovered by ' + revealed.by : 'Unopened secret';
     card.setAttribute('aria-label',card.title);
