@@ -241,6 +241,10 @@
   const clock = (t) => (t ? new Date(t * 1000).toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit" }) : "");
   const big = (f, h) => fishCanvas(f, Math.max(1, Math.floor(Math.min(h / fishRows(f).length, (h * 2.2) / width(fishRows(f))))));
   let D = null, byId = {};
+  // The present resolves to its contents. One-of-a-kind trophies have a separate collection.
+  const albumKind = f => f.tier !== "unique" && f.id !== "christmas_present";
+  const kinds = p => D.fish.filter(f => albumKind(f) && p.catch?.[f.id]).length;
+  const albumSize = () => D.fish.filter(albumKind).length;
 
   // ---- tabs ----
   const show = (s) => {
@@ -335,7 +339,7 @@
     // who caught each kind first
     const firsts = document.getElementById("firsts");
     firsts.innerHTML = "";
-    for (const f of D.fish.filter((f) => f.tier !== "unique")) {  // every fish shown; the legends stay secret above
+    for (const f of D.fish.filter(albumKind)) {  // every fish shown; the legends stay secret above
       const who = D.firsts[f.id];
       const card = kindCard(f, f.name, who ? "first: " + esc(who.by) : "nobody yet");
       if (!who) card.classList.add("dim");
@@ -351,13 +355,12 @@
     const fishingScore = (p) => p.fishing_score ?? p.total;
     const rankedFishers = P.filter((p) => p.fish_ranked ?? fishers.includes(p))
       .sort((a, b) => fishingScore(b) - fishingScore(a));
-    const kinds = (p) => Object.keys(p.catch).length;
     const secretRanks = streamSecretLeaderboards(D);
     document.getElementById("boards").innerHTML =
       board("BEST FISHERS · FISHING SCORE", rankedFishers, (p) => fishingScore(p).toLocaleString("en-US"))
       + board("STREAM SECRETS · COINS EARNED", secretRanks.coins, (p) => p.secret_coins.toLocaleString("en-US"))
       + board("STREAM SECRETS · SOLVED", secretRanks.solved, (p) => p.secret_count.toLocaleString("en-US"))
-      + board("COLLECTORS · KINDS CAUGHT", [...fishers].sort((a, b) => kinds(b) - kinds(a)), (p) => `${kinds(p)}/${D.fish.length}`)
+      + board("COLLECTORS · KINDS CAUGHT", [...fishers].sort((a, b) => kinds(b) - kinds(a)), (p) => `${kinds(p)}/${albumSize()}`)
       + board("MOST CASTS", [...fishers].sort((a, b) => b.casts - a.casts), (p) => p.casts)
       + board("MOST LOYAL · 🍀 STREAK", P.filter((p) => p.streak).sort((a, b) => b.streak - a.streak || b.best_streak - a.best_streak),
         (p) => `🍀${p.streak} · +${Math.min(p.streak, 10) * 5}%`)
@@ -389,7 +392,7 @@
       if (!rankedSide(d, s)) return;
       const p = (st[l] = st[l] || { login: l, name: d.names[s], duels: 0, wins: 0, net: 0 });
       p.duels++;
-      if (d.winner === s) { p.wins++; p.net += d.stake; } else if (d.winner >= 0) p.net -= d.stake;
+      if (d.winner === s) { p.wins++; p.net += d.stake + (d.bonus || 0); } else if (d.winner >= 0) p.net -= d.stake;
     });
     const S = Object.values(st);
     const board = (title, list, val) => `<div class="card board"><h3>${title}</h3><ol>${list.length ? list.slice(0, 10).map((p, i) =>
@@ -399,7 +402,7 @@
       : `<li class="empty">no duels yet</li>`}</ol></div>`;
     document.getElementById("duelboards").innerHTML =
       board("MOST WINS", [...S].sort((a, b) => b.wins - a.wins || b.net - a.net), (p) => `${p.wins}/${p.duels}`)
-      + board("COINS WON IN DUELS", [...S].sort((a, b) => b.net - a.net), (p) => (p.net > 0 ? "+" : "") + p.net.toLocaleString("en-US"))
+      + board("NET DUEL COINS · INCL. BONUSES", [...S].sort((a, b) => b.net - a.net), (p) => (p.net > 0 ? "+" : "") + p.net.toLocaleString("en-US"))
       + board("BIGGEST STAKES", all.filter((d) => d.winner >= 0 && rankedSide(d, 0) && rankedSide(d, 1)).sort((a, b) => b.stake - a.stake)
         .map((d) => ({ login: d.logins[d.winner], name: `${d.names[d.winner]} vs ${d.names[1 - d.winner]}`, stake: d.stake })),
         (p) => p.stake.toLocaleString("en-US"))
@@ -425,7 +428,7 @@
       if (day !== lastDay) { list.insertAdjacentHTML("beforeend", `<div class="day">${esc(day)}</div>`); lastDay = day; }
       const card = document.createElement("div");
       card.className = "card duel";
-      card.innerHTML = `<div class="hd"><span>⚔️ stake <b>${d.stake.toLocaleString("en-US")}</b>${(d.match || d.odds) ? ` · odds ${(d.match || d.odds)[0]}% : ${(d.match || d.odds)[1]}%` : ""}`
+      card.innerHTML = `<div class="hd"><span>⚔️ stake <b>${d.stake.toLocaleString("en-US")}</b>${(d.match || d.odds) ? ` · base odds ${(d.match || d.odds)[0]}% : ${(d.match || d.odds)[1]}%` : ""}`
         + `${d.upset ? ` · <b>UPSET! +${d.bonus}</b>` : ""}</span><span>${clock(d.at)}</span></div>`;
       d.names.forEach((n, s) => {
         const side = document.createElement("div");
@@ -435,7 +438,7 @@
           + `${d.winner === s ? "🏆 " : ""}${esc(n)}${sd ? ` <small style="color:var(--dim);font-weight:500">⚔️${sd.power}${sd.bait ? " 🪱" : ""}</small>` : ""}</span>`;
         const fish = document.createElement("div");
         fish.className = "fish";
-        for (const id of d.fish[s]) {
+        for (const [index, id] of d.fish[s].entries()) {
           const f = byId[id];
           if (!f) continue;
           const t = document.createElement("span");
@@ -443,7 +446,7 @@
           t.style.setProperty("--c", priceColor(f));
           t.title = f.name;
           t.appendChild(big(f, 18));
-          t.insertAdjacentHTML("beforeend", `${f.price}`);
+          t.insertAdjacentHTML("beforeend", `${esc(d.prices?.[s]?.[index] ?? f.price)}`);
           fish.appendChild(t);
         }
         side.appendChild(fish);
@@ -486,7 +489,7 @@
     const give = p.give;
     const secrets = streamSecretsForPlayer(D,p);
     head.insertAdjacentHTML("beforeend", `<div class="stats"><h3>${esc(p.name)}</h3>
-      <div class="stat"><span>kinds caught</span><b>${Object.keys(p.catch).length}/${D.fish.length}</b></div>
+      <div class="stat"><span>kinds caught</span><b>${kinds(p)}/${albumSize()}</b></div>
       <div class="stat"><span>casts</span><b>${p.casts}</b></div>
       <div class="stat"><span>secrets solved</span><b>${secrets.length}</b></div>
       <div class="stat"><span>🍀 streak · luck</span><b>${p.streak || 0} · +${Math.min(p.streak || 0, 10) * 5}%</b></div>
@@ -515,6 +518,7 @@
     const grid = document.createElement("div");
     grid.className = "grid";
     for (const f of D.fish) {
+      if (f.id === "christmas_present") continue;
       const n = p.catch[f.id];
       if (f.tier === "unique" && !n) continue;
       grid.appendChild(n ? kindCard(f, f.name, f.price + " coins", n) : kindCard(f, "", "not caught yet"));
