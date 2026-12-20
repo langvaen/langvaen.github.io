@@ -353,12 +353,12 @@ const catchName = (fish) => (isShimmer(fish) ? "✦ Shimmer · " : "") + fish.na
 // fishing.html (the pier), fishing-art.html (the alerts) and duel.html (full-screen duels) all use this, so they stay in step.
 // a fishing duel (duel.html): the preview with both sides and the odds ("cast"), six slot reels stopping one by one
 // 2.2 s apart, bait re-spins ("spin"), then the result, UPSET and red fish ("hold")
-const DUEL_REEL_GAP = 2200, DUEL_BAIT_SPIN = 3500;
+const DUEL_SPIN = 12200, DUEL_BAIT_SPIN = 3500;
 function duelTimes(e) {
   const bait = (e.bait || []).some(Boolean), red = (e.fish || []).flat().some((f) => BIG.has(tierOf(f)));
-  return { cast: e.sides ? 6000 : 0, spin: 15000 + (bait ? DUEL_BAIT_SPIN : 0), hold: 6000 + (red ? 3000 : 0) };
+  return { cast: e.sides ? 4000 : 0, spin: DUEL_SPIN + (bait ? DUEL_BAIT_SPIN : 0), hold: 6000 + (red ? 3000 : 0) };
 }
-const GIFT_WHEEL_MS = 11100;
+const GIFT_WHEEL_MS = 8500;
 const CATCH_ALERT_HOLD = { gold: 15000, red: 10000, pink: 7000 };
 function giftRewardHold(e) { const tier=tierOf(e.gift_reward);return tier==='gold'?CATCH_ALERT_HOLD.gold:tier==='red'?CATCH_ALERT_HOLD.red:bigCatchAlert(e.gift_reward)?CATCH_ALERT_HOLD.pink:4300; }
 function secretAlertHold(secret) {
@@ -716,6 +716,11 @@ const ROD_LOOK = {
   golden: { b: "#f5c542", h: "#b8862a", n: "#fff3a0" },
 };
 const rodLook = (id) => ROD_LOOK[id] || ROD_LOOK.stick;
+function iceRodIcon(id, scale) {
+  const look = rodLook(id);
+  return spriteCanvas(["........bbb.", "....bbbn..l.", "hhbb......l.", ".hr.......o.", "..r.......w."],
+    {b:look.b, n:look.n || look.b, h:look.h, r:"#a9b4c2", l:"#dfe6ee", o:"#e8553d", w:"#ffffff"}, scale);
+}
 // a 12x12 rod icon: the rod from the handle (bottom left) to the tip, a reel, the line and the bobber
 const ROD_ICON = [
   "...........b",
