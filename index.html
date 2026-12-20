@@ -52,14 +52,13 @@
   @media(max-width:480px) { .collection { padding:12px; } .collection-preview .secret-name { font-size:10px; } }
   .secrets-title { color: #55d6a0; }
   .secret-card { width: 112px; min-height: 104px; padding: 6px; text-align: center; border-color: #3d695b; border-bottom: 3px solid #55d6a0; }
-  .secret-card .art { height: 40px; display: flex; align-items: center; justify-content: center; }
-  .secret-card .art canvas { image-rendering: pixelated; }
+  .secret-card .art { height: 96px; display: flex; align-items: center; justify-content: center; }
+  .secret-card .art canvas { width:96px; height:96px; max-width:100%; object-fit:contain; image-rendering:pixelated; }
   .secret-name { font-size: 11px; font-weight: 800; line-height: 14px; min-height: 28px; display: flex; align-items: center; justify-content: center; overflow-wrap: anywhere; }
   .secret-owner { color: var(--dim); font-size: 10px; line-height: 13px; overflow-wrap: anywhere; }
   .secret-card.discovered { border-color: var(--secret-color, #55d6a0); }
   .secret-card.discovered .secret-owner { color: var(--secret-color, #55d6a0); font-weight: 800; }
   .secret-level { color: var(--secret-color, #55d6a0); font-size: 10px; font-weight: 800; margin-top: 5px; }
-  .secret-price { color: var(--dim); font-size: 10px; margin-top: 2px; }
   .secret-command { display:block; margin-top:6px; color:var(--text); font:10px/1.5 monospace; overflow-wrap:anywhere; }
   .secret-card .secret-command { margin:2px 0 6px; font-size:9px; line-height:1.4; color:var(--dim); }
   .rare .rare-copy { min-width:0; flex:1; overflow-wrap:anywhere; }
@@ -216,7 +215,7 @@
   Duels: rod + level + streak = Duel Power, the duel screen shows the real odds first. Updates every few minutes during the stream.</footer>
 <script src="fish-sprites.js"></script>
 <script src="duel-leaderboards.js?v=2"></script>
-<script src="stream-secrets.js?v=7-full-row"></script>
+<script src="stream-secrets.js?v=8-bigger-icons-no-prices"></script>
 <script>
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
   const when = (t) => (t ? new Date(t * 1000).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" }) : "long ago");
