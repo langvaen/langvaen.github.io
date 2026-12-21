@@ -257,6 +257,13 @@
   }
 
   .rt td:first-child{line-height:1.6} @media(max-width:560px){.rt td:first-child{width:35%;overflow-wrap:anywhere}}
+  .secret-archive {margin-top:12px;border-top:1px solid var(--line);padding-top:10px}
+  .secret-archive>summary {color:#b4cad8;cursor:pointer;font-size:14px;padding:8px 0}
+  .secret-archive .legends {margin-top:12px}
+  .secret-archive .secret-card {border-color:#526272}
+  .secret-archive .secret-card:hover {border-color:var(--secret-color)}
+  #stream-secrets:empty {display:none}
+  #player-archive .secret-owner {display:none}
 </style>
 </head>
 <body>
@@ -283,6 +290,7 @@
       <div class="legends collection-preview" id="stream-secrets-preview" aria-label="Latest secret discoveries"></div>
       <details id="stream-secrets-details"><summary>Show collection</summary>
         <div class="legends" id="stream-secrets" aria-label="Full Stream Secrets collection"></div>
+        <details id="secret-archive" class="secret-archive" hidden><summary>Archive</summary><div class="legends" aria-label="Previous secret discoveries"></div></details>
       </details>
     </div>
     <h2>RARE CATCHES</h2>
@@ -318,7 +326,7 @@
 </table>
 <h2>COLLECTIONS</h2>
 <p>White → light blue → blue → purple → pink → red → gold. Each gold legend has one owner. The album counts regular species and bonus items separately from legends and secrets.</p>
-<p><b>Stream Secrets.</b> Try <b>!cast</b> followed by a phrase from the stream. Each secret can be solved once. The winning phrase appears in the collection after discovery.</p>
+<p><b>Stream Secrets.</b> Open the collection and select Archive for earlier discoveries. Retired secrets stay in their owners’ albums and cannot be caught again.</p>
 <p><b>Gifts.</b> A purple present spins the wheel for a pink, red or gold prize. The prize goes into your album.</p>
 <p><b>✦ Shimmer</b> marks a special version of a catch. It counts toward the same species.</p>
 <p><b>Bonus items.</b> XP Scroll adds one level. Lucky Clover adds one step to your luck streak. Rod Upgrade Kit upgrades your rod for free. With a maxed rod, a kit pays the average value of regular fish of that rarity.</p>
@@ -340,7 +348,7 @@
 </footer>
 <script src="fish-sprites.js?v=11"></script>
 <script src="duel-leaderboards.js?v=2"></script>
-<script src="stream-secrets.js?v=11-gallery"></script>
+<script src="stream-secrets.js?v=12-archive"></script>
 <script>
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
   const when = (t) => (t ? new Date(t * 1000).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" }) : "long ago");
@@ -461,7 +469,7 @@
     // rare catches, newest first, by day
     const rare = document.getElementById("rare");
     const secretHistory = streamSecretHistory(D);
-    const secretIds = new Set(secretHistory.map(r => r.fish));
+    const secretIds = new Set(D.revealed_secrets.map(s => s.id));
     const historyRows = [...(D.rare || []).filter(r => !secretIds.has(r.fish)), ...secretHistory];
     rare.innerHTML = historyRows.length ? "" : `<div class="empty">nothing rare yet — purple, pink, red, gold and secret catches show up here</div>`;
     let lastDay = "";
@@ -523,8 +531,8 @@
     const secretRanks = streamSecretLeaderboards(D);
     document.getElementById("boards").innerHTML =
       board("BEST FISHERS", rankedFishers, (p) => fishingScore(p).toLocaleString("en-US"))
-      + board("SECRET COINS", secretRanks.coins, (p) => p.secret_coins.toLocaleString("en-US"))
-      + board("SECRETS SOLVED", secretRanks.solved, (p) => p.secret_count.toLocaleString("en-US"))
+      + (secretRanks.solved.length ? board("SECRET COINS", secretRanks.coins, (p) => p.secret_coins.toLocaleString("en-US"))
+      + board("SECRETS SOLVED", secretRanks.solved, (p) => p.secret_count.toLocaleString("en-US")) : '')
       + board("COLLECTORS", [...fishers].sort((a, b) => kinds(b) - kinds(a)), (p) => `${kinds(p)}/${albumSize()}`)
       + board("MOST CASTS", [...fishers].sort((a, b) => b.casts - a.casts), (p) => p.casts)
       + board("MOST LOYAL · 🍀 STREAK", P.filter((p) => p.streak).sort((a, b) => b.streak - a.streak || b.best_streak - a.best_streak),
@@ -634,6 +642,8 @@
     }
     const number=n=>Number.isFinite(n)?n.toLocaleString('en-US'):'—';
     const rank=rankedFishers.indexOf(p)+1, secrets=streamSecretsForPlayer(D,p);
+    const oldSecrets=streamSecretsForPlayer(D,p,true);
+    const keepArchive=same&&mine.querySelector('#player-archive')?.open;
     const trophies=D.fish.filter(f=>f.tier==='unique'&&p.catch?.[f.id]).sort((a,b)=>(D.legends[b.id]?.at||0)-(D.legends[a.id]?.at||0));
     const stat=(key,value)=>`<div class="stat"><span>${esc(key)}</span><b>${esc(value)}</b></div>`;
     const extras=[stat('Casts',number(p.casts)),stat('Duel power',p.power||0),stat('Best streak',p.best_streak||0),stat('Spent on rods',number(p.rod_spent))];
@@ -644,7 +654,7 @@
     const link=(id,text,count,color)=>`<a href="#${id}" style="--tone:${color}">${text} <b>${count}</b></a>`;
     mine.innerHTML=`<div class="card me">
       <div class="identity"><div><h3>${esc(p.name)}</h3><p>${rank?'#'+rank+' in Best Fishers':'Unranked'} &nbsp;·&nbsp; Level ${p.level||1} &nbsp;·&nbsp; ${number(p.casts)} casts</p></div></div>
-      <div class="album-links">${link('my-fish','Album',kinds(p)+'/'+albumSize(),'#9acfff')}${link('my-gold','Legends',trophies.length,'var(--gold)')}${link('my-secrets','Secrets',secrets.length,'#55d6a0')}</div>
+      <div class="album-links">${link('my-fish','Album',kinds(p)+'/'+albumSize(),'#9acfff')}${link('my-gold','Legends',trophies.length,'var(--gold)')}${link('my-secrets',!secrets.length&&oldSecrets.length?'Archive':'Secrets',secrets.length||oldSecrets.length,'#55d6a0')}</div>
       <div class="stats">${stat('Fishing score',number(p.fishing_score??p.total))}${stat('Wallet · !coins',number(p.coins))}${stat('Rod',(p.rod||'stick').replace(/^./,c=>c.toUpperCase()))}${stat('Streak · luck',(p.streak||0)+' · +'+Math.min(p.streak||0,10)*5+'%')}</div>
       <details class="ledger" ${expanded?'open':''}><summary>Detailed statistics</summary>
       <p>Fishing score determines your rank. Buying a rod keeps your score and reduces your wallet. Your wallet shows what you can spend, including coins from other games.</p>
@@ -652,7 +662,8 @@
       ${D.bonus_tracking_since?'<p>Welcome bonuses include older records. Payday tracking began '+when(D.bonus_tracking_since)+'.</p>':''}</details>
     </div>
     <h2 id="my-gold" style="color:var(--gold)">LEGENDS · ${trophies.length}</h2><div id="player-legends" class="legends"></div>
-    <h2 id="my-secrets" class="secrets-title">STREAM SECRETS · ${secrets.length} SOLVED</h2><div id="player-secrets" class="legends"></div>
+    <h2 id="my-secrets" class="secrets-title">STREAM SECRETS${secrets.length?' · '+secrets.length+' SOLVED':''}</h2><div id="player-secrets" class="legends"></div>
+    <details class="secret-archive" id="player-archive" hidden ${keepArchive?'open':''}><summary>Archive</summary><div class="legends"></div></details>
     <h2 id="my-fish">ALBUM · ${kinds(p)}/${albumSize()}</h2><p class="archive-note">Base values per catch. Legends and stream secrets have their own collections.</p><div class="grid"></div>`;
     mine.querySelector('.identity').prepend(anglerCanvas(p.login,p.skin,5));
     const gold=mine.querySelector('#player-legends'),sec=mine.querySelector('#player-secrets');
@@ -662,7 +673,8 @@
     }
     if(!trophies.length)gold.innerHTML='<div class="empty">No legends caught yet.</div>';
     for(const secret of secrets)sec.append(streamSecretCard(secret));
-    if(!secrets.length)sec.innerHTML='<div class="empty">No secrets solved yet.</div>';
+    if(!secrets.length&&!oldSecrets.length)sec.innerHTML='<div class="empty">No secrets solved yet.</div>';
+    fillSecretArchive(mine.querySelector('#player-archive'),oldSecrets);
     const grid=mine.querySelector('.grid');
     for(const f of D.fish.filter(albumKind)){
       const n=p.catch?.[f.id],shiny=p.shimmer?.[f.id]||0;

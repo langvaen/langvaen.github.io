@@ -3,6 +3,13 @@ window.updateCollectionPreview = function(kind) {
   const gallery=document.getElementById(kind),preview=document.getElementById(kind+'-preview');
   const details=document.getElementById(kind+'-details'),count=document.getElementById(kind+'-count');
   if(!gallery||!preview||!details||!count)return;
+  if(kind==='stream-secrets'&&gallery.dataset.total==='0'){
+    const archive=details.querySelector('#secret-archive');
+    count.textContent=(archive?.dataset.count||0)+' archived';
+    preview.replaceChildren();preview.hidden=true;
+    const sync=()=>{details.querySelector('summary').textContent=details.open?'Hide collection':'Show collection'};
+    details.ontoggle=sync;sync();return;
+  }
   const cards=[...gallery.children];
   const opened=cards.filter(card=>card.classList.contains('caught')||card.classList.contains('discovered'))
     .sort((a,b)=>Number(b.dataset.caughtAt||0)-Number(a.dataset.caughtAt||0));
@@ -36,12 +43,38 @@ window.updateCollectionPreview = function(kind) {
 
 // Only already-discovered public entries may contain names or artwork.
 // Unopened secrets have no public identifiers, names, silhouettes or code phrases.
+// Snapshots made before the edition field was added belong to the first collection.
+window.splitStreamSecrets = function(data) {
+  const all=Array.isArray(data?.revealed_secrets)?data.revealed_secrets:[];
+  const archive=[],current=[],seen=new Set();
+  for(const entry of all){
+    if(!entry?.id||!entry.by||seen.has(entry.id)||entry.preview)continue;
+    seen.add(entry.id);
+    (data.secret_edition>=2&&!entry.archived?current:archive).push(entry);
+  }
+  return {current,archive,total:data?.secret_edition>=2?Math.max(current.length,data.secret_count||0):0};
+};
+window.fillSecretArchive = function(target,entries) {
+  if(!target)return;
+  target.hidden=!entries.length;
+  target.dataset.count=entries.length;
+  const summary=target.querySelector('summary'),grid=target.querySelector('.legends');
+  summary.textContent='Archive · '+entries.length;
+  const draw=()=>{
+    if(!target.open||grid.childElementCount)return;
+    const fragment=document.createDocumentFragment();
+    for(const entry of [...entries].sort((a,b)=>b.at-a.at))fragment.append(streamSecretCard(entry));
+    grid.append(fragment);
+  };
+  grid.replaceChildren();
+  target.ontoggle=draw;draw();
+};
 window.renderStreamSecrets = function(data) {
   const gallery = document.getElementById('stream-secrets');
   if (!gallery) return;
   gallery.replaceChildren();
-  const entries = Array.isArray(data?.revealed_secrets) ? data.revealed_secrets : [];
-  const count=Math.max(data.secret_count||0,entries.length);
+  const {current:entries,archive,total:count}=splitStreamSecrets(data);
+  fillSecretArchive(document.getElementById('secret-archive'),archive);
   for(const entry of [...entries].sort((a,b)=>b.at-a.at))gallery.append(streamSecretCard(entry));
   if(typeof locked==='function')locked('stream-secrets',count);
   else updateCollectionPreview('stream-secrets');
@@ -49,7 +82,7 @@ window.renderStreamSecrets = function(data) {
 
 // Only entries already disclosed by the server can become history rows.
 window.streamSecretHistory = function(data) {
-  return (Array.isArray(data?.revealed_secrets) ? data.revealed_secrets : []).map(s => ({
+  return splitStreamSecrets(data).current.map(s => ({
     fish:s.id,name:s.by,at:s.at,command:s.command||'',
     secret:{...s,collection:'stream_secret',rarity:'white',tier:'',colors:[s.secret_color,s.secret_color,s.secret_color]}
   }));
@@ -63,7 +96,7 @@ window.streamSecretLeaderboards = function(data) {
     for(const key of [p.login,p.name])if(key)players.set(String(key).trim().toLowerCase(),p);
   }
   const totals=new Map(),seen=new Set();
-  for(const secret of (Array.isArray(data?.revealed_secrets)?data.revealed_secrets:[])) {
+  for(const secret of splitStreamSecrets(data).current) {
     if(!secret?.id||!secret.by||seen.has(secret.id))continue;
     seen.add(secret.id);
     const owner=String(secret.login||secret.by).trim().toLowerCase();
@@ -124,13 +157,13 @@ window.streamSecretCard = function(revealed) {
 };
 
 // Match only disclosed catches belonging to this player; never show unowned slots.
-window.streamSecretsForPlayer = function(data,player) {
+window.streamSecretsForPlayer = function(data,player,archived=false) {
   const keys=new Set([player?.login,player?.name].filter(Boolean).map(s=>String(s).trim().toLowerCase()));
   const seen=new Set();
-  return (Array.isArray(data?.revealed_secrets)?data.revealed_secrets:[]).filter(s=>{
+  return splitStreamSecrets(data)[archived?'archive':'current'].filter(s=>{
     if(!s?.id||!s.by||seen.has(s.id))return false;
     const owner=String(s.login||s.by).trim().toLowerCase();
-    if(!keys.has(owner))return false;
+    if(s.login?owner!==String(player?.login||'').toLowerCase():!keys.has(owner))return false;
     seen.add(s.id);return true;
   }).sort((a,b)=>Number(b.at||0)-Number(a.at||0));
 };
