@@ -278,6 +278,7 @@
 <div id="notice" role="status" hidden></div>
 <main>
   <section id="fame" class="on">
+    <div hidden id="live-tasks" class="collection" style="--collection-color:#bbda65"></div>
     <div class="collection" style="--collection-color:var(--gold)">
       <div class="collection-heading"><h2>LEGENDS</h2><span class="collection-count" id="legends-count"></span></div>
       <div class="legends collection-preview" id="legends-preview" aria-label="Latest legend discoveries"></div>
@@ -445,7 +446,42 @@
     return d;
   }
 
+
+  setInterval(()=>{if(D && Date.now()/1000-D.updated>600)document.getElementById('live-tasks').hidden=true},30000);
+  function liveTasks(){
+    const block=document.getElementById('live-tasks'),tasks=D.tasks||[];
+    block.hidden=!tasks.length||Date.now()/1000-D.updated>600;
+    block.replaceChildren();
+    if(block.hidden)return;
+    const h=document.createElement('h2');h.textContent='LIVE QUIZ';block.append(h);
+    const help=document.createElement('p');help.textContent='Answer in Twitch chat with !cast <answer>. Questions may take a moment to update.';block.append(help);
+    for(const t of tasks){
+      const card=document.createElement('article');
+      card.style.cssText='padding:14px 0;border-top:1px solid #394348;overflow-wrap:anywhere';
+      const tier=document.createElement('small');tier.textContent=t.tier;tier.style.color='#bbe78e';
+      const text=document.createElement('div');text.textContent=t.body;
+      card.append(tier,text);
+      for(const hint of t.hints){const line=document.createElement('small');line.textContent='Hint · '+hint;line.style.display='block';card.append(line)}
+      block.append(card)
+    }
+  }
+  function trophyAlbum(el,p){
+    if(!p.trophies||!D.quiz_art)return;
+    const names=['Thinker','Mastermind','Genius'];
+    const heading=document.createElement('h2');heading.textContent='QUIZ & DEEP CAST';el.append(heading);
+    const grid=document.createElement('div');grid.style.cssText='display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:10px';
+    names.forEach((name,i)=>{
+      const f=D.quiz_art[name],q=p.trophies.quiz[i],d=p.trophies.deep[i];
+      const box=document.createElement('div');box.style.cssText='background:#1b1f25;padding:15px;text-align:center;border-top:3px solid '+['#bfd96b','#d9fa42','#ffdf4f'][i];
+      const icon=spriteCanvas(f.rows,f.pal,4);icon.style.cssText='image-rendering:pixelated;width:96px;height:54px;object-fit:contain;opacity:'+(q+d?1:.4);
+      const title=document.createElement('div');title.textContent=name+' × '+(q+d);title.style.fontWeight=700;
+      const modes=document.createElement('small');modes.textContent='Quiz '+q+'   ·   Deep Cast '+d;
+      box.append(icon,title,modes);grid.append(box);
+    });
+    el.append(grid);
+  }
   function render(again) {
+    liveTasks();
     // the album and the firsts go by color (white → gold), then by price; the bonus items close their color
     const rank = (f) => [TIERS.indexOf(tierOf(f)), (f.tier || "").startsWith("bonus:") ? 1 : 0, f.price];
     D.fish.sort((a, b) => { const x = rank(a), y = rank(b); return x[0] - y[0] || x[1] - y[1] || x[2] - y[2]; });
@@ -661,10 +697,12 @@
       <div class="stats">${extras.join('')}</div>
       ${D.bonus_tracking_since?'<p>Welcome bonuses include older records. Payday tracking began '+when(D.bonus_tracking_since)+'.</p>':''}</details>
     </div>
+    <div id="mind-trophies"></div>
     <h2 id="my-gold" style="color:var(--gold)">LEGENDS · ${trophies.length}</h2><div id="player-legends" class="legends"></div>
     <h2 id="my-secrets" class="secrets-title">STREAM SECRETS${secrets.length?' · '+secrets.length+' SOLVED':''}</h2><div id="player-secrets" class="legends"></div>
     <details class="secret-archive" id="player-archive" hidden ${keepArchive?'open':''}><summary>Archive</summary><div class="legends"></div></details>
     <h2 id="my-fish">ALBUM · ${kinds(p)}/${albumSize()}</h2><p class="archive-note">Base values per catch. Legends and stream secrets have their own collections.</p><div class="grid"></div>`;
+    trophyAlbum(mine.querySelector('#mind-trophies'),p);
     mine.querySelector('.identity').prepend(anglerCanvas(p.login,p.skin,5));
     const gold=mine.querySelector('#player-legends'),sec=mine.querySelector('#player-secrets');
     for(const f of trophies){
