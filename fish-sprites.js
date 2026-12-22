@@ -364,6 +364,7 @@ const GIFT_WHEEL_MS = 8500;
 const CATCH_ALERT_HOLD = { gold: 15000, red: 10000, pink: 7000 };
 function giftRewardHold(e) { const tier=tierOf(e.gift_reward);return tier==='gold'?CATCH_ALERT_HOLD.gold:tier==='red'?CATCH_ALERT_HOLD.red:bigCatchAlert(e.gift_reward)?CATCH_ALERT_HOLD.pink:4300; }
 function secretAlertHold(secret) {
+  if(secret?.quiz)return secret.quiz_hold;
   const base=({secret:13000,hidden:15000,deep:17000})[secret?.secret_level]||13000;
   const music=Number(secret?.secret_audio_ms);
   return Math.max(base,Number.isFinite(music)&&music>0?Math.min(music,30000)+5000:0);
